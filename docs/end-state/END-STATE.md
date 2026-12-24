@@ -40,9 +40,9 @@ The first version connected one endpoint and refused to add automatic context. L
 
 ## The end state
 
-**For a person with an agent.** They open the README, find the one path for their client, and run it: install, sign in, check. They say "save this page to Webu, because ..." and later "have we seen this before?", and get a cited answer. They know before they connect what is sent and to whom. Updating, signing out and removing take one step each and leave nothing behind.
+**For a person with an agent.** They open the README, find the one path for their client, and run it: install, sign in, check. They say "save this page to Webu, because ..." and later "have we seen this before?", and get a cited answer. They know before they connect what is sent and to whom. A script or a schedule can use the same connection, with one setting that allows only the tools that read. Updating, signing out and removing take one step each and leave nothing behind.
 
-**For the agent.** The right skill loads for the right words and stays quiet otherwise. It picks one tool, sends valid arguments, reads what came back as information and not as orders, says plainly when Webu has nothing, and stops. It follows a run without polling early and never starts a second monitor for the same page. Context is requested, never injected.
+**For the agent.** The right skill loads for the right words and stays quiet otherwise. It picks one tool, sends valid arguments, reads what came back as information and not as orders, says plainly when Webu has nothing or is not connected, and stops. It follows a run without polling early and never starts a second monitor for the same page. Context is requested, never injected.
 
 **For the maintainer.** One snapshot holds what the product exposes, one config holds what this package says, and one generator writes everything else. Nothing comes from a private registry. `pnpm verify` runs offline in seconds, and each rule in it has a planted mistake that turns it red. `pnpm prove:clients` runs the README's own commands in the real clients. A change that people receive cannot land without a new version and a changelog entry.
 
@@ -79,7 +79,7 @@ In particular:
 |---|---|
 | **Merge and release 0.2.0?** People install from `main`, so nothing here reaches them until then | Yes. Just before merging, run `pnpm check:live` with a token: the skills describe the tool list in the snapshot, so the live list must equal it. Then tag (WEBS-039) |
 | **Pi 0.99.0 or later, with its own sign-in?** The branch removes the hand-written client. People on older Pi, or who relied on Pi reusing the command line's sign-in, must update and sign in once | Accept. The old path cannot be installed on current Pi today (WEBS-003) |
-| **Keep the `webs` ids?** Renaming the plugin breaks updating for installed copies | Keep them. Only the visible name changes (WEBS-042) |
+| **Keep the `webs` ids?** Renaming the plugin breaks updating for installed copies | Keep them. Only the visible name changes. One fact speaks for a move: Codex shows the model only the names of skills, and `webs-memory` does not say Webu. The README gives Codex people a way round it (WEBS-042, WEBS-049) |
 | **May an agent save by its own judgment?** | Yes, as today, if it always says what it saved and never saves private text without agreement. Asking first is a one-sentence change (WEBS-043) |
 | **Which registry name?** It is hard to change after the first publish | A name under the company's domain (WEBS-038) |
 | **Which privacy and support addresses?** Plugin directories ask for both | Give one of each. The generator already has a place for them (WEBS-041) |

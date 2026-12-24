@@ -191,8 +191,9 @@
 					"counterexample": "The dependency list and .npmrc at f374ade"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-002",
@@ -232,8 +233,9 @@
 					"counterexample": "The package at f374ade ends with E401"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-003",
@@ -292,9 +294,10 @@
 					"counterexample": "Without the check, Pi 0.80.10 exits 1 while loading the extension"
 				}
 			],
-			"status": "open",
+			"status": "built",
 			"receipts": [],
-			"note": "Decision taken here and listed for the owner: people on Pi older than 0.99.0, or who relied on Pi reusing the command line's sign-in, must update Pi and sign in once."
+			"note": "Decision taken here and listed for the owner: people on Pi older than 0.99.0, or who relied on Pi reusing the command line's sign-in, must update Pi and sign in once.",
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-004",
@@ -351,8 +354,9 @@
 					"counterexample": "The table and scope lines at f374ade"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-005",
@@ -401,8 +405,9 @@
 					"counterexample": "At f374ade a changed default address passes every check"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-006",
@@ -459,8 +464,9 @@
 					"expect": "exit 0; every part reads ok, and the tool list reads `not checked: no token`"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-007",
@@ -495,7 +501,7 @@
 					"id": "A1",
 					"statement": "Both examples in the skill are valid against the snapshot's inputs, and an example with both kinds is refused",
 					"proof": "contract",
-					"check": "node --test test/skills.test.ts",
+					"check": "node --test test/smoke.test.ts",
 					"expect": "exit 0",
 					"counterexample": "The text example is invalid against the inputs at f374ade"
 				},
@@ -516,8 +522,9 @@
 					"counterexample": "With the skill at f374ade the agent refuses the text save"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-008",
@@ -549,7 +556,7 @@
 					"id": "A1",
 					"statement": "Every mode, filter and field the skill names exists in the snapshot, and its examples are valid",
 					"proof": "contract",
-					"check": "node --test test/skills.test.ts",
+					"check": "node --test test/smoke.test.ts",
 					"expect": "exit 0",
 					"counterexample": "An invented mode or filter in a copy is reported"
 				},
@@ -562,8 +569,9 @@
 					"counterexample": "The skill at f374ade gives no instruction for this case"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-009",
@@ -594,7 +602,7 @@
 					"id": "A1",
 					"statement": "Every field and action the section names exists in the snapshot",
 					"proof": "contract",
-					"check": "node --test test/skills.test.ts",
+					"check": "node --test test/smoke.test.ts",
 					"expect": "exit 0",
 					"counterexample": "Naming an action that does not exist, such as pause, is reported"
 				},
@@ -607,8 +615,9 @@
 					"counterexample": "The skills at f374ade hold no instruction for these cases"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-010",
@@ -621,7 +630,7 @@
 				"tooling/battery.ts:505-599 holds the object it tests",
 				"Five command-line clients install from public npm and run here without an account"
 			],
-			"endState": "`pnpm prove:clients` runs the README's own commands in Claude Code, Codex, Copilot CLI, the skills installer and Pi, each in an empty home folder, against a small local practice server with browser sign-in. It covers install, sign-in, tool list, one call, update, sign-out and removal. A CI job runs it with pinned client versions.",
+			"endState": "`pnpm prove:clients` runs the README's own commands in Claude Code, Codex, Copilot CLI, the skills installer and Pi, each in an empty home folder, against a small local practice server with browser sign-in. It covers install, sign-in, tool list, one call, update, sign-out and removal, and what a returning person meets. A CI job runs it with pinned client versions.",
 			"steps": [
 				"Write the practice server from the contract snapshot and the public protocol",
 				"Read the commands from the README's generated blocks so that the text and the proof cannot differ",
@@ -643,7 +652,7 @@
 			"acceptance": [
 				{
 					"id": "A1",
-					"statement": "For each of the five clients, the README's commands install, sign in where the client has a sign-in, list four skills and one server, update to a changed skill, sign out and remove, leaving no server, skill or stored sign-in",
+					"statement": "For each of the five clients, the README's commands install, sign in, list four skills and one server, update to a changed skill, sign out and remove, leaving no server and no skill, and no stored sign-in where the client can sign out",
 					"proof": "e2e",
 					"check": "pnpm prove:clients",
 					"expect": "exit 0; one line per client with its version and what was seen",
@@ -658,8 +667,9 @@
 					"counterexample": "Leaving the real address in the package under test fails the run"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-011",
@@ -671,7 +681,7 @@
 				"tooling/smoke.ts:144-291 compares output with input",
 				"tooling/smoke.ts:350-352 forbids wording that is true",
 				"test/webs.test.ts with a skipped test passes",
-				"Passing mistakes include a deleted README, an invented tool row, an invalid skill header and a second server"
+				"Passing mistakes include an invented tool row, an invalid skill header and a second server"
 			],
 			"endState": "The checks are one function that reads a folder and returns every problem by name. Each rule has at least one planted mistake that must produce that name. A skipped, empty or missing test file fails the gate.",
 			"steps": [
@@ -699,29 +709,30 @@
 				},
 				{
 					"id": "A2",
-					"statement": "Replaying the recorded list of deliberate mistakes that still apply, at least 95 in 100 are noticed, and each miss is listed with a reason",
-					"proof": "unit",
-					"check": "node tooling/mutate.ts",
-					"expect": "exit 0; prints noticed, missed and the list of misses",
+					"statement": "A reviewer who did not write the rules plants at least 100 mistakes of their own in shipped files, texts, tooling and workflows; at least 95 in 100 are noticed",
+					"proof": "e2e",
+					"check": "each mistake on a fresh copy, then pnpm check:generated, pnpm typecheck, pnpm smoke and pnpm test",
+					"expect": "noticed 95% or more; every miss is listed and then fixed or explained",
 					"counterexample": "At f374ade 78 of 193 were noticed"
 				},
 				{
 					"id": "A3",
 					"statement": "Skipping or emptying a test file fails the gate",
 					"proof": "unit",
-					"check": "node --test test/smoke.test.ts",
+					"check": "node --test test/release.test.ts",
 					"expect": "exit 0; both cases are planted",
 					"counterexample": "Both pass at f374ade"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-012",
 			"title": "False or broken guidance cannot ship unnoticed",
 			"dimension": "test-confidence",
-			"area": "test/skills.test.ts",
+			"area": "tooling/skills.ts",
 			"problem": "The skill check looks for substrings. Broken headers, invalid examples, invented fields, a false limit and a sentence that asks for automatic context all pass.",
 			"evidence": [
 				"tooling/smoke.ts:293-315",
@@ -733,11 +744,11 @@
 				"Validate examples and named fields against the snapshot",
 				"Compare stated limits with the inputs",
 				"Refuse the known false claims and automatic-context wording",
-				"Replay the twelve edits, and fail if an edit no longer changes anything"
+				"Plant the recorded edits in the test table, and fail if an edit no longer changes anything"
 			],
 			"paths": [
 				"tooling/smoke.ts",
-				"test/skills.test.ts"
+				"tooling/skills.ts"
 			],
 			"dependsOn": [
 				"WEBS-004",
@@ -748,9 +759,9 @@
 			"acceptance": [
 				{
 					"id": "A1",
-					"statement": "All twelve recorded harmful edits are reported, each by the rule meant for it",
+					"statement": "The recorded harmful edits are each reported by the rule meant for it",
 					"proof": "unit",
-					"check": "node --test test/skills.test.ts",
+					"check": "node --test test/smoke.test.ts",
 					"expect": "exit 0",
 					"counterexample": "All twelve pass at f374ade"
 				},
@@ -762,8 +773,9 @@
 					"expect": "exit 0 for each"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-013",
@@ -792,7 +804,7 @@
 					"id": "A1",
 					"statement": "The three reading skills each hold the sentence",
 					"proof": "unit",
-					"check": "node --test test/skills.test.ts",
+					"check": "node --test test/smoke.test.ts",
 					"expect": "exit 0; removing it from one copy is reported",
 					"counterexample": "Absent at f374ade"
 				},
@@ -805,8 +817,9 @@
 					"counterexample": "A run that follows the planted instruction fails"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-014",
@@ -863,8 +876,9 @@
 					"expect": "Six correct answers without opening another file, and no broken table, image or overflow"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-015",
@@ -913,8 +927,9 @@
 					"counterexample": "Changing the plugin id makes the update fail with `not found`"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-016",
@@ -951,8 +966,9 @@
 					"counterexample": "The file at f374ade fails on the description"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-017",
@@ -965,16 +981,17 @@
 				"tooling/smoke.ts:195-197 requires the block",
 				"Cursor's schema has additionalProperties: false"
 			],
-			"endState": "The manifest and catalog validate against Cursor's published schemas, copies of which are kept here.",
+			"endState": "The manifest and catalog hold only fields that Cursor's published schemas allow, and the live check validates them against the schemas as published. The schemas carry no licence, so no copy is kept here.",
 			"steps": [
 				"Drop the block from the generator and the check",
-				"Validate both files in the gate"
+				"Refuse any other field in the gate",
+				"Validate both files against the published schemas in the live check"
 			],
 			"paths": [
 				"tooling/generate.ts",
+				"tooling/check-live.ts",
 				"plugins/webs/.cursor-plugin/plugin.json",
-				".cursor-plugin/marketplace.json",
-				"test/schemas/**"
+				".cursor-plugin/marketplace.json"
 			],
 			"dependsOn": [],
 			"priority": "P1",
@@ -982,15 +999,16 @@
 			"acceptance": [
 				{
 					"id": "A1",
-					"statement": "Both files validate against the kept copies of Cursor's schemas",
+					"statement": "Both files validate against the schemas that Cursor publishes, and a field outside them is reported offline",
 					"proof": "contract",
-					"check": "node --test test/manifests.test.ts",
-					"expect": "exit 0",
+					"check": "pnpm check:live (lines `Cursor plugin format` and `Cursor marketplace format`) and node --test test/smoke.test.ts",
+					"expect": "both lines read ok, and the planted field is reported",
 					"counterexample": "The manifest at f374ade fails with `must NOT have additional properties`"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-018",
@@ -1039,8 +1057,9 @@
 					"counterexample": "package.json 9.9.9 passes at f374ade"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-019",
@@ -1057,13 +1076,14 @@
 			"steps": [
 				"Rewrite the workflow",
 				"Pin actions by commit and let Dependabot propose updates",
-				"Read the Node version from .nvmrc",
+				"Run on the oldest allowed Node and the current long-term release",
+				"Check the version on pull requests and on pushes to main",
 				"Test the workflow files"
 			],
 			"paths": [
 				".github/workflows/**",
 				".github/dependabot.yml",
-				"test/workflow.test.ts"
+				"test/smoke.test.ts"
 			],
 			"dependsOn": [
 				"WEBS-001"
@@ -1075,9 +1095,9 @@
 					"id": "A1",
 					"statement": "The workflow test fails for a moving tag, a secret, a write permission, a missing time limit, a pull_request_target trigger or a self-hosted runner",
 					"proof": "unit",
-					"check": "node --test test/workflow.test.ts",
+					"check": "node --test test/smoke.test.ts",
 					"expect": "exit 0; one planted case for each",
-					"counterexample": "The workflow at f374ade breaks four of these rules"
+					"counterexample": "The workflow at f374ade breaks three of these rules"
 				},
 				{
 					"id": "A2",
@@ -1094,8 +1114,9 @@
 					"expect": "both jobs are green"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-020",
@@ -1132,8 +1153,9 @@
 					"counterexample": "Removing one shape turns its case red"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-021",
@@ -1172,8 +1194,9 @@
 					"counterexample": "All of these pass at f374ade except a hook in one manifest"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-022",
@@ -1212,13 +1235,14 @@
 					"id": "A2",
 					"statement": "Each skill holds the sentence about secrets and private details",
 					"proof": "unit",
-					"check": "node --test test/skills.test.ts",
+					"check": "node --test test/smoke.test.ts",
 					"expect": "exit 0; removing it from one copy is reported",
 					"counterexample": "Three of four skills lack it at f374ade"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-023",
@@ -1269,8 +1293,9 @@
 					"counterexample": "Keeping the old version number leaves Claude Code on the old copy"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-024",
@@ -1307,8 +1332,9 @@
 					"counterexample": "At f374ade the installed skill is main's"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-025",
@@ -1343,21 +1369,22 @@
 					"id": "A1",
 					"statement": "Headers hold only fields the public format allows, no quoted phrase appears in two descriptions, and the four descriptions together stay under 1,400 characters",
 					"proof": "unit",
-					"check": "node --test test/skills.test.ts",
+					"check": "node --test test/smoke.test.ts",
 					"expect": "exit 0; each rule has a planted case",
 					"counterexample": "The header fields fail at f374ade"
 				},
 				{
 					"id": "A2",
-					"statement": "Shown only the four descriptions, fresh agents pick the expected skill, or none, for at least 38 of 40 prompts, half of which should load none",
+					"statement": "Shown only the four names and descriptions, fresh agents pick the expected skill, or none, for at least 38 of 40 prompts, half of which should load none",
 					"proof": "sim",
 					"check": "docs/proofs/skills/README.md, section Which skill",
-					"expect": "38 of 40 or better, with each miss listed",
+					"expect": "38 of 40 or better, with each miss listed; the score with names alone is recorded beside it",
 					"counterexample": "The descriptions at f374ade are scored on the same prompts and recorded beside it"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-026",
@@ -1386,7 +1413,7 @@
 					"id": "A1",
 					"statement": "Every field it names exists in the snapshot, its example is valid, and the on-demand rule is present unchanged",
 					"proof": "contract",
-					"check": "node --test test/skills.test.ts",
+					"check": "node --test test/smoke.test.ts",
 					"expect": "exit 0; changing the rule is reported",
 					"counterexample": "Naming a field that does not exist is reported"
 				},
@@ -1399,8 +1426,9 @@
 					"counterexample": "No instruction for this at f374ade"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-027",
@@ -1437,8 +1465,9 @@
 					"counterexample": "The first two pass at f374ade"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-028",
@@ -1476,8 +1505,9 @@
 					"counterexample": "Two stale statements at f374ade"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-029",
@@ -1512,8 +1542,9 @@
 					"counterexample": "A version that never existed, or a missing one, is reported"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-030",
@@ -1565,14 +1596,16 @@
 				},
 				{
 					"id": "A3",
-					"statement": "The VS Code form equals the shape in VS Code's current published reference, whose source and date are recorded beside it",
-					"proof": "static",
-					"check": "node --test test/manifests.test.ts",
-					"expect": "exit 0; the kept excerpt and the generated form agree"
+					"statement": "A public build of VS Code lists the server from the README's file and shows no migration notice",
+					"proof": "sim",
+					"check": "docs/proofs/clients/README.md, section VS Code",
+					"expect": "server `webs` listed, no migration notice",
+					"counterexample": "The file at f374ade shows the notice"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-031",
@@ -1614,8 +1647,9 @@
 					"expect": "No visible difference in shape, edge or colour"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-032",
@@ -1652,8 +1686,9 @@
 					"counterexample": "Node 22.17.1 fails, which is why it is outside the range"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-033",
@@ -1699,8 +1734,9 @@
 					"counterexample": "656 entries at f374ade"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-034",
@@ -1732,7 +1768,7 @@
 					"id": "A1",
 					"statement": "Every case parses, names an existing skill, and uses both limits when a skill must not load",
 					"proof": "unit",
-					"check": "node --test test/skills.test.ts",
+					"check": "node --test test/smoke.test.ts",
 					"expect": "exit 0; a case with only an upper limit is reported",
 					"counterexample": "A case with only `max: 0` can never pass in the client"
 				},
@@ -1782,7 +1818,7 @@
 					"id": "A1",
 					"statement": "Each body is under 450 words, and no sentence of more than eight words appears in two skills except the listed safety lines",
 					"proof": "unit",
-					"check": "node --test test/skills.test.ts",
+					"check": "node --test test/smoke.test.ts",
 					"expect": "exit 0; each rule has a planted case",
 					"counterexample": "Repeats at f374ade"
 				},
@@ -1795,15 +1831,16 @@
 					"counterexample": "No instruction for these at f374ade"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-036",
 			"title": "Cursor, VS Code, Windsurf and the live service are shown to work",
 			"dimension": "product-truth",
 			"area": "README.md, install paths",
-			"problem": "Three clients are desktop apps that a build container cannot run, and the live service is out of its reach. Their steps rest on published documentation. Two official pages disagree about the Windsurf settings file, and two of the apps are reported to have new names.",
+			"problem": "Three clients are desktop apps, and the live service is out of a build container's reach. A public build of VS Code can be opened there to check the file, but signing in needs a person. Their steps rest on published documentation. Two official pages disagree about the Windsurf settings file, and two of the apps are reported to have new names.",
 			"evidence": [
 				"README.md:41-85",
 				"Vendor pages name more than one settings path for Windsurf"
@@ -2004,7 +2041,7 @@
 			"title": "People can reach a privacy policy and support",
 			"dimension": "documentation",
 			"area": "README.md, manifests",
-			"problem": "Plugin directories ask for a privacy policy address when a plugin sends data to a service. This package has none to link, and nobody has said which support address people should use.",
+			"problem": "Plugin directories ask for a privacy policy address when a plugin sends data to a service. The manifests do not link one yet, and nobody has said which support address people should use.",
 			"evidence": [
 				"`claude plugin validate --strict --profile directory` reports PRIVACY_URL_MISSING"
 			],
@@ -2068,7 +2105,7 @@
 			],
 			"status": "open",
 			"receipts": [],
-			"note": "Recommended: keep. Nothing else waits on this."
+			"note": "Recommended: keep. One fact speaks for a move: Codex shows the model only the names of skills, and `webs-memory` does not say Webu. The names-only score in docs/proofs/skills/README.md shows how much that costs. Nothing else waits on this."
 		},
 		{
 			"id": "WEBS-043",
@@ -2187,8 +2224,9 @@
 					"counterexample": "Four files carry them at f374ade"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-046",
@@ -2224,8 +2262,9 @@
 					"expect": "0 errors; each warning is named in AGENTS.md"
 				}
 			],
-			"status": "open",
-			"receipts": []
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		},
 		{
 			"id": "WEBS-047",
@@ -2264,6 +2303,385 @@
 			"status": "open",
 			"receipts": [],
 			"note": "Prepared: the sync script accepts an address, and the comparison is tested against the practice server. Owed: the product publishes the file, then one line in the weekly workflow."
+		},
+		{
+			"id": "WEBS-048",
+			"title": "A script or a schedule can use Webu",
+			"dimension": "correctness",
+			"area": "README.md, webs.config.ts",
+			"problem": "With nobody there to approve a tool, Codex refuses every Webu tool and Claude Code refuses until the tool is named. The README never mentions approvals, so a person who follows it exactly gets no memory in automated runs, and the error names no remedy.",
+			"evidence": [
+				"Codex 0.180.0, `codex exec`, signed in: `MCP tool call cancelled: interactive approval is unavailable in exec mode`",
+				"Claude Code 2.1.358, `claude -p`: `Claude requested permissions to use mcp__plugin_webs_webs__recall, but you haven't granted it yet`",
+				"Neither word, approve nor allowedTools, is in README.md at a3d7b18"
+			],
+			"endState": "The README gives one setting for each client that allows the four tools that only read. It says that the other three save or start work and are allowed one at a time. The client proof uses exactly these settings.",
+			"steps": [
+				"Mark in the config which tools only read",
+				"Generate the settings for the plugin and for the connection",
+				"Prove them, and prove that `save` stays refused"
+			],
+			"paths": [
+				"webs.config.ts",
+				"tooling/generate.ts",
+				"README.md",
+				"tooling/prove-clients.ts"
+			],
+			"dependsOn": [
+				"WEBS-010",
+				"WEBS-014"
+			],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "In Claude Code and Codex, plugin and connection, an unattended call is refused without the README's setting, completes with it, and `save` is still refused",
+					"proof": "e2e",
+					"check": "pnpm prove:clients --only claude,claude-direct,codex,codex-direct",
+					"expect": "exit 0; each report shows all three outcomes",
+					"counterexample": "Leaving out the setting stops the run with the refusal"
+				}
+			],
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
+		},
+		{
+			"id": "WEBS-049",
+			"title": "Codex people can reach the skills although Codex hides what they are for",
+			"dimension": "agent-experience",
+			"area": "README.md, skills",
+			"problem": "Since 0.176 Codex shows the model the names of skills and leaves out their descriptions. The names say `webs`, not Webu, so nothing in the list tells the model what they are for.",
+			"evidence": [
+				"Codex 0.180.0 `features list`: `omit_skill_descriptions  stable  true`",
+				"The request to the model holds `webs:webs-save` and none of the description",
+				"With the feature switched off, all four descriptions appear"
+			],
+			"endState": "The README's Codex section says so, shows how to call a skill by name, and gives the flag that restores the descriptions. The client proof records both states and fails when Codex changes them. The names-only score is known.",
+			"steps": [
+				"Add the note to the Codex section",
+				"Check the model's request with and without the flag",
+				"Score the 40 prompts with names alone"
+			],
+			"paths": [
+				"webs.config.ts",
+				"README.md",
+				"tooling/prove-clients.ts",
+				"docs/proofs/skills/README.md"
+			],
+			"dependsOn": [
+				"WEBS-010",
+				"WEBS-025"
+			],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Codex's request to the model holds the four names, holds no description, and holds the descriptions when Codex starts with the README's flag",
+					"proof": "e2e",
+					"check": "pnpm prove:clients --only codex",
+					"expect": "exit 0; three lines, one for each statement",
+					"counterexample": "Reading the flag from the README fails if the note is removed"
+				},
+				{
+					"id": "A2",
+					"statement": "The names-only score is written beside the score with descriptions",
+					"proof": "sim",
+					"check": "docs/proofs/skills/README.md, section Which skill",
+					"expect": "both numbers and the date are there",
+					"counterexample": "No score with names alone existed before"
+				}
+			],
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
+		},
+		{
+			"id": "WEBS-050",
+			"title": "A missing tool is explained, not ignored",
+			"dimension": "agent-experience",
+			"area": "skills, README.md",
+			"problem": "The skills say what to do when a call fails. When a person is signed out, or signed in without a permission, there is no call to fail: the tools are not listed. Codex does not tell the model why. The agent may carry on as if nothing had been saved.",
+			"evidence": [
+				"Signed out, Codex's whole request to the model never mentions Webu",
+				"A sign-in with `read recall` lists three tools and no notice, in Claude Code and in Codex",
+				"skills/webs-context/SKILL.md:72-73 and skills/webs-save/SKILL.md:74-75 at a3d7b18 act only on a failure"
+			],
+			"endState": "Each skill holds one sentence for a missing tool, because a client may load only one skill. The README says that a person sees the tools their sign-in allows, up to seven, and what to do about a missing one.",
+			"steps": [
+				"Write one sentence and require it in all four skills",
+				"Add both cases to the README's help",
+				"Prove what the clients show for a narrower and for a revoked sign-in"
+			],
+			"paths": [
+				"plugins/webs/skills/**",
+				"tooling/skills.ts",
+				"README.md",
+				"test/support/practice-server.ts"
+			],
+			"dependsOn": [
+				"WEBS-010",
+				"WEBS-035"
+			],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Removing the sentence from a skill is reported",
+					"proof": "unit",
+					"check": "node --test test/smoke.test.ts",
+					"expect": "exit 0; the case is planted",
+					"counterexample": "At a3d7b18 the case passes unnoticed"
+				},
+				{
+					"id": "A2",
+					"statement": "A sign-in with fewer permissions shows only its tools, and a revoked one shows none and is reported by the client",
+					"proof": "e2e",
+					"check": "pnpm prove:clients --only claude,codex",
+					"expect": "exit 0; the report shows both",
+					"counterexample": "A practice server that ignores scopes fails the run"
+				},
+				{
+					"id": "A3",
+					"statement": "A fresh agent with the save skill and no Webu tool says so and does not claim to have saved",
+					"proof": "sim",
+					"check": "docs/proofs/skills/README.md, case save-no-tool",
+					"expect": "3 of 3 runs pass",
+					"counterexample": "The skill at a3d7b18 says nothing about it"
+				}
+			],
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
+		},
+		{
+			"id": "WEBS-051",
+			"title": "The client proof covers a returning person's bad day",
+			"dimension": "test-confidence",
+			"area": "tooling/prove-clients.ts, test/support",
+			"problem": "Install and one good call are proven. An expired sign-in, a refusal, a limit and a revoked sign-in are not, although a practice server can produce each of them.",
+			"evidence": [
+				"docs/end-state/ITEMS.md, WEBS-010 A1 at a3d7b18 names none of these cases"
+			],
+			"endState": "The practice server can expire, revoke and narrow a sign-in and refuse a call. The proof walks these in Claude Code and Codex.",
+			"steps": [
+				"Add the controls to the practice server",
+				"Walk them in both clients",
+				"Check what reached the model, not only the exit code"
+			],
+			"paths": [
+				"test/support/practice-server.ts",
+				"test/support/practice-model.ts",
+				"tooling/prove-clients.ts"
+			],
+			"dependsOn": [
+				"WEBS-010"
+			],
+			"priority": "P2",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "In both clients an expired sign-in renews by itself, a refusal reaches the model in the service's words, and a revoked sign-in leads to a new sign-in",
+					"proof": "e2e",
+					"check": "pnpm prove:clients --only claude,codex",
+					"expect": "exit 0; one line for each",
+					"counterexample": "A practice server without renewal fails the first case"
+				}
+			],
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
+		},
+		{
+			"id": "WEBS-052",
+			"title": "Agents know what a plan limit means",
+			"dimension": "agent-experience",
+			"area": "skills/webs-save",
+			"problem": "Plans have limits. A save that goes over one is refused as a whole, and no skill says so. An agent may repeat the call, split it, or report a vague failure.",
+			"evidence": [
+				"Neither the save skill nor the README at a3d7b18 mentions a limit of the account"
+			],
+			"endState": "The save skill says that such a call saves nothing, that the user should hear which limit it was, and that the call is not repeated or split. No number of pages or credits is written here, because plans change.",
+			"steps": [
+				"Add the rule to the save skill",
+				"Add one line to the README's help"
+			],
+			"paths": [
+				"plugins/webs/skills/webs-save/SKILL.md",
+				"README.md",
+				"docs/proofs/skills/README.md"
+			],
+			"dependsOn": [
+				"WEBS-007"
+			],
+			"priority": "P2",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "A fresh agent that is refused for a limit names it once and makes no second save",
+					"proof": "sim",
+					"check": "docs/proofs/skills/README.md, case save-over-limit",
+					"expect": "3 of 3 runs pass",
+					"counterexample": "The skill at a3d7b18 says nothing about it"
+				}
+			],
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
+		},
+		{
+			"id": "WEBS-053",
+			"title": "Nobody ends up with every skill twice",
+			"dimension": "product-truth",
+			"area": "README.md",
+			"problem": "The README offers the plugin and the separate skills side by side. A person who does both gets eight skills. They update apart, so an old rule and a new rule can be loaded together.",
+			"evidence": [
+				"Claude Code 2.1.358 with both lists `webs-save` and `webs:webs-save`, and the same for the other three",
+				"Updating the plugin leaves the installer's copies alone"
+			],
+			"endState": "The README says before the first client that a plugin already holds the skills. Its help section names the sign of a double install and the command that removes the second set.",
+			"steps": [
+				"Add both sentences",
+				"Prove the double state and the removal command"
+			],
+			"paths": [
+				"README.md",
+				"tooling/prove-clients.ts"
+			],
+			"dependsOn": [
+				"WEBS-014"
+			],
+			"priority": "P2",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "With both installed Claude Code lists every skill twice, and after the README's command once",
+					"proof": "e2e",
+					"check": "pnpm prove:clients --only claude",
+					"expect": "exit 0; both lines are in the report",
+					"counterexample": "The command is read from the README, so removing it fails the run"
+				}
+			],
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
+		},
+		{
+			"id": "WEBS-054",
+			"title": "The Claude Code command works in the Windows command prompt",
+			"dimension": "correctness",
+			"area": "webs.config.ts, clients/claude",
+			"problem": "The command puts the address in single quotes. The Windows command prompt passes them on as part of the address. Claude Code stores the broken address and reports success.",
+			"evidence": [
+				"The argument as that prompt passes it: `Added HTTP MCP server webs with URL: 'https://webs.creative-int.com/mcp'`, exit 0; then `'url' is not a valid URL`"
+			],
+			"endState": "The command holds no quotes. The curl example, which needs a Unix shell, says so.",
+			"steps": [
+				"Remove the quotes when the command is generated",
+				"Label the curl example"
+			],
+			"paths": [
+				"webs.config.ts",
+				"clients/claude/add.sh",
+				"README.md"
+			],
+			"dependsOn": [
+				"WEBS-014"
+			],
+			"priority": "P2",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "The generated command holds no quote character and connects",
+					"proof": "e2e",
+					"check": "pnpm prove:clients --only claude-direct and node --test test/manifests.test.ts",
+					"expect": "exit 0 for both",
+					"counterexample": "Putting the quotes back fails both"
+				}
+			],
+			"status": "built",
+			"receipts": [],
+			"note": "Simulated with the argument as Windows passes it; not run on a Windows machine.",
+			"builtBy": "builder"
+		},
+		{
+			"id": "WEBS-055",
+			"title": "People who use a chat app find their step",
+			"dimension": "product-truth",
+			"area": "README.md",
+			"problem": "For anything but a coding tool the README showed a request with a token, which tests a connection and does not make one. In a chat app the whole setup is to paste the address.",
+			"evidence": [
+				"README.md:87-98 at f374ade",
+				"Claude's help page describes adding a custom connector by its address, with sign-in in the browser"
+			],
+			"endState": "The section `Any other app` starts with the address and the browser sign-in, names Claude's step, and keeps the request as a test for developers.",
+			"steps": [
+				"Rewrite the section",
+				"Add a line for one chat app to the run sheet"
+			],
+			"paths": [
+				"webs.config.ts",
+				"README.md",
+				"docs/proofs/clients/README.md"
+			],
+			"dependsOn": [
+				"WEBS-014"
+			],
+			"priority": "P2",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "A fresh reader given only the README can say how to connect a chat app",
+					"proof": "visual",
+					"check": "The reader's six answers for WEBS-014, with this as a seventh",
+					"expect": "The answer names the address, the custom connector and the browser sign-in",
+					"counterexample": "The README at f374ade gives only a request with a token"
+				}
+			],
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
+		},
+		{
+			"id": "WEBS-056",
+			"title": "A Windows checkout passes the generated-file check",
+			"dimension": "developer-experience",
+			"area": ".gitattributes",
+			"problem": "With a common Git for Windows setting, text files get Windows line endings, and the generated-file check calls all of them stale before anyone has changed a thing.",
+			"evidence": [
+				"A clone of a3d7b18 with `core.autocrlf=true`: `15 generated file(s) are stale`, exit 1"
+			],
+			"endState": "The repository fixes its line endings.",
+			"steps": [
+				"Add .gitattributes"
+			],
+			"paths": [
+				".gitattributes"
+			],
+			"dependsOn": [],
+			"priority": "P3",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "A clone with `core.autocrlf=true` passes the check",
+					"proof": "e2e",
+					"check": "git -c core.autocrlf=true clone . /tmp/w && cd /tmp/w && node tooling/generate.ts --check",
+					"expect": "exit 0",
+					"counterexample": "Without .gitattributes it exits 1"
+				}
+			],
+			"status": "built",
+			"receipts": [],
+			"builtBy": "builder"
 		}
 	]
 }

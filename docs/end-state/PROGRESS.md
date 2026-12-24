@@ -2,6 +2,15 @@
 
 Newest first. The plan is in [END-STATE.md](END-STATE.md) and the items are in [ITEMS.md](ITEMS.md).
 
+## 2026-12-24: first build
+
+- The package is rebuilt: one contract snapshot, one shipped folder, Pi's own MCP client, no private package, four rewritten skills, one README path for each client.
+- `pnpm verify` passes on Node 22.18.0 and 24, here and on GitHub. A fresh clone with an empty home folder installs and passes.
+- `pnpm prove:clients` passes for all nine paths here. Its first run on GitHub failed: two proofs downloaded the same client at the same time. It now downloads each client once, and passes here from an empty cache.
+- A last reader looked for what the plan had missed. It found nine things, now WEBS-048 to WEBS-056. The largest: with nobody there to approve a tool, Codex and Claude Code refuse all of them, and the README did not say so.
+- Three statements in the definition were wrong and are corrected: the README's deletion was noticed by the old checks, the old workflow breaks three of the rules and not four, and no copy of Cursor's schemas is kept because they carry no licence.
+- Everything is built and nothing is verified yet: that needs people and agents who did not build it. The live service has not been contacted.
+
 ## 2026-12-24: definition
 
 - Every tracked file was read from commit `f374ade`, by six readers with different questions. Each finding was then checked by a second reader, who tried to disprove it.

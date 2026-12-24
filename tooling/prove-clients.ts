@@ -538,15 +538,23 @@ function markUpdate(folder: string) {
 	writeFileSync(skill, `${readFileSync(skill, "utf8")}\n${MARK}\n`);
 }
 
+/** One download for each client, also when two proofs that run at the same time need it. */
+const downloads = new Map<string, Promise<void>>();
+
 async function installClient(cache: string, [name, tested]: [string, string], latest: boolean): Promise<{ bin: string; version: string }> {
 	const wanted = latest ? "latest" : tested;
 	const folder = join(cache, `${name.replaceAll(/[^a-z0-9-]/g, "_")}@${wanted}`);
+	const complete = join(folder, "complete");
+	if (!downloads.has(folder)) downloads.set(folder, latest || !existsSync(complete) ? download() : Promise.resolve());
+	await downloads.get(folder);
 	const manifest = join(folder, "node_modules", name, "package.json");
-	if (latest || !existsSync(manifest)) {
+	return { bin: join(folder, "node_modules/.bin"), version: (JSON.parse(readFileSync(manifest, "utf8")) as { version: string }).version };
+
+	async function download() {
 		mkdirSync(folder, { recursive: true });
 		await exec("npm", ["install", "--prefix", folder, "--no-audit", "--no-fund", "--loglevel=error", `${name}@${wanted}`]);
+		writeFileSync(complete, "");
 	}
-	return { bin: join(folder, "node_modules/.bin"), version: (JSON.parse(readFileSync(manifest, "utf8")) as { version: string }).version };
 }
 
 function exec(file: string, args: string[]): Promise<void> {

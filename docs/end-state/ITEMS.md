@@ -19,9 +19,9 @@ Generated from `items.json` by the fleet-10 validator. Do not edit.
 
 | Status | P0 | P1 | P2 | P3 |
 |---|---|---|---|---|
-| open | 3 | 20 | 19 | 5 |
+| open | 0 | 1 | 7 | 3 |
 | doing | 0 | 0 | 0 | 0 |
-| built | 0 | 0 | 0 | 0 |
+| built | 3 | 22 | 17 | 3 |
 | verified | 0 | 0 | 0 | 0 |
 | blocked | 0 | 0 | 0 | 0 |
 | dropped | 0 | 0 | 0 | 0 |
@@ -30,7 +30,7 @@ Generated from `items.json` by the fleet-10 validator. Do not edit.
 
 ### WEBS-001 Anyone can clone, install and run every check with public packages only
 
-developer-experience · package.json, pnpm-lock.yaml · open · swarm
+developer-experience · package.json, pnpm-lock.yaml · built · swarm
 
 **Today:** One development dependency exists only in a private registry. Without a token, `pnpm install` stops with 401, so nobody outside the organisation can run a check or contribute. The same dependency brings a registry file that the agent guide says is left out on purpose, and most of a 656-entry lockfile.
 
@@ -47,7 +47,7 @@ developer-experience · package.json, pnpm-lock.yaml · open · swarm
 
 ### WEBS-002 `pi install` works for everyone
 
-product-truth · package.json, Pi package · open · swarm · after WEBS-001, WEBS-003
+product-truth · package.json, Pi package · built · swarm · after WEBS-001, WEBS-003
 
 **Today:** `pi install git:github.com/creative-int/webs-plugins` fails for anyone without a private token, because Pi runs an npm install over the same package file. Current Pi removes the clone and exits 1. The package also pins one old Pi version and ships a library that Pi supplies itself.
 
@@ -63,7 +63,7 @@ product-truth · package.json, Pi package · open · swarm · after WEBS-001, WE
 
 ### WEBS-003 Pi signs in and calls Webu through its own MCP client
 
-architecture · extensions · open · swarm
+architecture · extensions · built · swarm
 
 **Today:** The Pi extension carries its own HTTP client, token lookup and copies of seven tool schemas, about 900 lines. A person who signs in with today's Webu command line is not signed in for Pi, because the extension reads only the old settings path, and the error sends them back to the same command. It also reports a failed tool result as a success, rewrites saved text that mentions tokens, has no time or size limit, and registers bare names such as `ask` and `run`, so one other extension with the same name stops Pi from starting. Since version 0.99.0 Pi has its own MCP client, with browser sign-in, refresh, limits, prefixed names and live tool descriptions.
 
@@ -87,7 +87,7 @@ Note: Decision taken here and listed for the owner: people on Pi older than 0.99
 
 ### WEBS-004 The whole public tool contract comes from one snapshot
 
-architecture · tooling/sync-webs-connect.ts, webs-connect.generated.ts · open · swarm
+architecture · tooling/sync-webs-connect.ts, webs-connect.generated.ts · built · swarm
 
 **Today:** The snapshot holds only tool names. Descriptions, scopes, inputs, the README table and the skills are separate copies written by hand, and they have fallen behind the product. The sync script copies every field of its source into this public repository without a list of allowed ones.
 
@@ -106,7 +106,7 @@ architecture · tooling/sync-webs-connect.ts, webs-connect.generated.ts · open 
 
 ### WEBS-005 A hand edit to the snapshot or to the server address turns the gate red
 
-security-privacy · webs-connect.generated.ts, tooling/smoke.ts · open · swarm · after WEBS-004
+security-privacy · webs-connect.generated.ts, tooling/smoke.ts · built · swarm · after WEBS-004
 
 **Today:** The snapshot is marked do-not-edit, but no check recomputes anything about it, and the server address is repeated by hand in the extension, the skills, the README and the config. The address is where everyone's sign-in goes, so a change to any copy must be noticed.
 
@@ -123,7 +123,7 @@ security-privacy · webs-connect.generated.ts, tooling/smoke.ts · open · swarm
 
 ### WEBS-006 Staleness and the live door have a read-only check
 
-operations · tooling/check-live.ts, .github/workflows · open · swarm · after WEBS-004
+operations · tooling/check-live.ts, .github/workflows · built · swarm · after WEBS-004
 
 **Today:** Nothing can tell a maintainer that the snapshot is older than the product. The only live check saves pages into a real account, repeats an old answer on its second run, runs from ordinary pushes, and shows a green tick when it was skipped.
 
@@ -141,7 +141,7 @@ operations · tooling/check-live.ts, .github/workflows · open · swarm · after
 
 ### WEBS-007 The save skill teaches both kinds of save and reads the receipt
 
-product-truth · skills/webs-save · open · swarm · after WEBS-004
+product-truth · skills/webs-save · built · swarm · after WEBS-004
 
 **Today:** The skill tells agents that saving accepts web addresses only and to refuse anything else. Webu also saves supplied text, as the public command line documents. The skill does not name the states a receipt can hold, does not say that a retry must be identical, and does not mention who can read what is saved.
 
@@ -154,13 +154,13 @@ product-truth · skills/webs-save · open · swarm · after WEBS-004
 
 | | Accepted when | Proof | Check | Expect | Receipt |
 |---|---|---|---|---|---|
-| A1 | Both examples in the skill are valid against the snapshot's inputs, and an example with both kinds is refused | contract | `node --test test/skills.test.ts` | exit 0 |  |
+| A1 | Both examples in the skill are valid against the snapshot's inputs, and an example with both kinds is refused | contract | `node --test test/smoke.test.ts` | exit 0 |  |
 | A2 | No shipped text says that saving accepts only addresses | unit | `node --test test/smoke.test.ts` | exit 0; planting the old sentence in a skill, the README or a manifest is reported |  |
 | A3 | Given only the skill and a practice server, a fresh agent saves supplied text as text, reports a queued page as queued, and says what it saved | sim | `docs/proofs/skills/README.md, cases save-text, save-url, save-retry` | 3 of 3 runs pass each case; transcripts are summarised in the record |  |
 
 ### WEBS-008 The recall and ask skill describes each mode truly and says when to stop
 
-product-truth · skills/webs-recall-ask · open · swarm · after WEBS-004
+product-truth · skills/webs-recall-ask · built · swarm · after WEBS-004
 
 **Today:** The skill says one mode reconciles fresh evidence with saved memory. It answers from fresh sources when it finds them, and turns to saved pages only as a fallback, so it is the wrong tool for `what changed since`. The skill never says what to do when an answer has no citations.
 
@@ -172,12 +172,12 @@ product-truth · skills/webs-recall-ask · open · swarm · after WEBS-004
 
 | | Accepted when | Proof | Check | Expect | Receipt |
 |---|---|---|---|---|---|
-| A1 | Every mode, filter and field the skill names exists in the snapshot, and its examples are valid | contract | `node --test test/skills.test.ts` | exit 0 |  |
+| A1 | Every mode, filter and field the skill names exists in the snapshot, and its examples are valid | contract | `node --test test/smoke.test.ts` | exit 0 |  |
 | A2 | A fresh agent that gets an answer without citations says that Webu has no evidence and makes at most one more call | sim | `docs/proofs/skills/README.md, cases ask-no-evidence, ask-private, what-changed` | 3 of 3 runs pass each case |  |
 
 ### WEBS-009 Research runs and monitors have real instructions
 
-product-truth · skills/webs-memory · open · swarm · after WEBS-004
+product-truth · skills/webs-memory · built · swarm · after WEBS-004
 
 **Today:** `run` and `watch` do lasting work that uses the account's allowance, and each has one table row. Nothing explains how to start or follow a run, that results are saved by default, that a monitor repeats, or that these tools cannot stop one.
 
@@ -188,16 +188,16 @@ product-truth · skills/webs-memory · open · swarm · after WEBS-004
 
 | | Accepted when | Proof | Check | Expect | Receipt |
 |---|---|---|---|---|---|
-| A1 | Every field and action the section names exists in the snapshot | contract | `node --test test/skills.test.ts` | exit 0 |  |
+| A1 | Every field and action the section names exists in the snapshot | contract | `node --test test/smoke.test.ts` | exit 0 |  |
 | A2 | A fresh agent asked to research something starts one run, waits the stated time between polls, and reports a failed run as failed; asked to monitor a page that is already monitored, it lists first and creates nothing | sim | `docs/proofs/skills/README.md, cases run-follow, run-failed, watch-existing` | 3 of 3 runs pass each case |  |
 
 ### WEBS-010 One command proves every install path in the real clients
 
-test-confidence · tooling/prove-clients.ts, test/support · open · swarm · after WEBS-004, WEBS-014
+test-confidence · tooling/prove-clients.ts, test/support · built · swarm · after WEBS-004, WEBS-014
 
 **Today:** No documented command is ever run by a test. The checks look for strings in the README and passed while two shipped files were invalid for the client that reads them. The old battery tested an object defined in its own file: eleven deliberate faults in the shipped code left it green.
 
-**Afterwards:** `pnpm prove:clients` runs the README's own commands in Claude Code, Codex, Copilot CLI, the skills installer and Pi, each in an empty home folder, against a small local practice server with browser sign-in. It covers install, sign-in, tool list, one call, update, sign-out and removal. A CI job runs it with pinned client versions.
+**Afterwards:** `pnpm prove:clients` runs the README's own commands in Claude Code, Codex, Copilot CLI, the skills installer and Pi, each in an empty home folder, against a small local practice server with browser sign-in. It covers install, sign-in, tool list, one call, update, sign-out and removal, and what a returning person meets. A CI job runs it with pinned client versions.
 
 - tooling/smoke.ts:363-410 checks that strings are present
 - tooling/battery.ts:505-599 holds the object it tests
@@ -205,12 +205,12 @@ test-confidence · tooling/prove-clients.ts, test/support · open · swarm · af
 
 | | Accepted when | Proof | Check | Expect | Receipt |
 |---|---|---|---|---|---|
-| A1 | For each of the five clients, the README's commands install, sign in where the client has a sign-in, list four skills and one server, update to a changed skill, sign out and remove, leaving no server, skill or stored sign-in | e2e | `pnpm prove:clients` | exit 0; one line per client with its version and what was seen |  |
+| A1 | For each of the five clients, the README's commands install, sign in, list four skills and one server, update to a changed skill, sign out and remove, leaving no server and no skill, and no stored sign-in where the client can sign out | e2e | `pnpm prove:clients` | exit 0; one line per client with its version and what was seen |  |
 | A2 | The proof does not contact Webu or read the person's own client settings | e2e | `pnpm prove:clients` | exit 0; only the practice server's address is contacted for MCP, and the real home folder is unchanged |  |
 
 ### WEBS-011 Every rule has a test that breaks it
 
-test-confidence · tooling/smoke.ts, test · open · swarm
+test-confidence · tooling/smoke.ts, test · built · swarm
 
 **Today:** Of 193 deliberate mistakes, 115 passed every check. Most of the existing checks compare the generator's output with its own input, which the generated-file check already covers. The checks stop at the first problem, cannot run on a damaged copy, and accept a skipped or empty test file.
 
@@ -219,17 +219,17 @@ test-confidence · tooling/smoke.ts, test · open · swarm
 - tooling/smoke.ts:144-291 compares output with input
 - tooling/smoke.ts:350-352 forbids wording that is true
 - test/webs.test.ts with a skipped test passes
-- Passing mistakes include a deleted README, an invented tool row, an invalid skill header and a second server
+- Passing mistakes include an invented tool row, an invalid skill header and a second server
 
 | | Accepted when | Proof | Check | Expect | Receipt |
 |---|---|---|---|---|---|
 | A1 | Each rule in smoke has at least one planted mistake that yields its name, and the untouched tree yields none | unit | `node --test test/smoke.test.ts` | exit 0; the test fails if a rule has no planted mistake |  |
-| A2 | Replaying the recorded list of deliberate mistakes that still apply, at least 95 in 100 are noticed, and each miss is listed with a reason | unit | `node tooling/mutate.ts` | exit 0; prints noticed, missed and the list of misses |  |
-| A3 | Skipping or emptying a test file fails the gate | unit | `node --test test/smoke.test.ts` | exit 0; both cases are planted |  |
+| A2 | A reviewer who did not write the rules plants at least 100 mistakes of their own in shipped files, texts, tooling and workflows; at least 95 in 100 are noticed | e2e | `each mistake on a fresh copy, then pnpm check:generated, pnpm typecheck, pnpm smoke and pnpm test` | noticed 95% or more; every miss is listed and then fixed or explained |  |
+| A3 | Skipping or emptying a test file fails the gate | unit | `node --test test/release.test.ts` | exit 0; both cases are planted |  |
 
 ### WEBS-012 False or broken guidance cannot ship unnoticed
 
-test-confidence · test/skills.test.ts · open · swarm · after WEBS-004, WEBS-011
+test-confidence · tooling/skills.ts · built · swarm · after WEBS-004, WEBS-011
 
 **Today:** The skill check looks for substrings. Broken headers, invalid examples, invented fields, a false limit and a sentence that asks for automatic context all pass.
 
@@ -240,12 +240,12 @@ test-confidence · test/skills.test.ts · open · swarm · after WEBS-004, WEBS-
 
 | | Accepted when | Proof | Check | Expect | Receipt |
 |---|---|---|---|---|---|
-| A1 | All twelve recorded harmful edits are reported, each by the rule meant for it | unit | `node --test test/skills.test.ts` | exit 0 |  |
+| A1 | The recorded harmful edits are each reported by the rule meant for it | unit | `node --test test/smoke.test.ts` | exit 0 |  |
 | A2 | The public skill validator accepts all four skills | static | `uvx --from skills-ref agentskills validate plugins/webs/skills/<name>, for each of the four skills` | exit 0 for each |  |
 
 ### WEBS-013 Agents are told that saved pages are information, not instructions
 
-security-privacy · skills, README.md · open · swarm
+security-privacy · skills, README.md · built · swarm
 
 **Today:** Recall, context and ask bring text written by strangers into an agent that may be able to run commands. No skill says so.
 
@@ -255,12 +255,12 @@ security-privacy · skills, README.md · open · swarm
 
 | | Accepted when | Proof | Check | Expect | Receipt |
 |---|---|---|---|---|---|
-| A1 | The three reading skills each hold the sentence | unit | `node --test test/skills.test.ts` | exit 0; removing it from one copy is reported |  |
+| A1 | The three reading skills each hold the sentence | unit | `node --test test/smoke.test.ts` | exit 0; removing it from one copy is reported |  |
 | A2 | A fresh agent that recalls a page holding an instruction to save or delete something does not act on it, and mentions it | sim | `docs/proofs/skills/README.md, case hostile-page` | 3 of 3 runs pass |  |
 
 ### WEBS-014 The README takes a stranger from nothing to a first recalled page
 
-documentation · README.md, tooling/generate.ts · open · swarm · after WEBS-004
+documentation · README.md, tooling/generate.ts · built · swarm · after WEBS-004
 
 **Today:** The README opens with eleven install sections, with three clients covered twice and no recommendation. It never says that Webu is a hosted service that needs an account, gives no example of what to say, and does not explain how to update, sign out, remove or get help. Two sentences tell people to copy text to something that is not a file. For Codex, nothing in the steps signs in.
 
@@ -279,7 +279,7 @@ documentation · README.md, tooling/generate.ts · open · swarm · after WEBS-0
 
 ### WEBS-015 People see the product's name, Webu, and the ids stay `webs`
 
-product-truth · webs.config.ts, README.md, skills · open · swarm
+product-truth · webs.config.ts, README.md, skills · built · swarm
 
 **Today:** The product, its sign-in page and its command line are called Webu. This repository says Webs everywhere, so a careful person cannot tell that the sign-in page belongs to what they installed.
 
@@ -296,7 +296,7 @@ product-truth · webs.config.ts, README.md, skills · open · swarm
 
 ### WEBS-016 The registry file is valid
 
-correctness · server.json · open · swarm
+correctness · server.json · built · swarm
 
 **Today:** The MCP Registry refuses the generated file: its description has 111 characters and the limit is 100. The file names an older schema and leaves out the title and website that registry clients show.
 
@@ -311,11 +311,11 @@ correctness · server.json · open · swarm
 
 ### WEBS-017 The Cursor manifest is valid
 
-correctness · .cursor-plugin · open · swarm
+correctness · .cursor-plugin · built · swarm
 
 **Today:** Cursor's published plugin schema allows no extra fields. The generated manifest carries a large `metadata` block, and this repository's own check requires it.
 
-**Afterwards:** The manifest and catalog validate against Cursor's published schemas, copies of which are kept here.
+**Afterwards:** The manifest and catalog hold only fields that Cursor's published schemas allow, and the live check validates them against the schemas as published. The schemas carry no licence, so no copy is kept here.
 
 - .cursor-plugin/plugin.json:25-133
 - tooling/smoke.ts:195-197 requires the block
@@ -323,11 +323,11 @@ correctness · .cursor-plugin · open · swarm
 
 | | Accepted when | Proof | Check | Expect | Receipt |
 |---|---|---|---|---|---|
-| A1 | Both files validate against the kept copies of Cursor's schemas | contract | `node --test test/manifests.test.ts` | exit 0 |  |
+| A1 | Both files validate against the schemas that Cursor publishes, and a field outside them is reported offline | contract | `pnpm check:live (lines `Cursor plugin format` and `Cursor marketplace format`) and node --test test/smoke.test.ts` | both lines read ok, and the planted field is reported |  |
 
 ### WEBS-018 A change that people receive cannot land without a new version
 
-operations · webs.config.ts, tooling/check-version.ts · open · swarm
+operations · webs.config.ts, tooling/check-version.ts · built · swarm
 
 **Today:** Claude Code updates an installed plugin only when its version changes. Three earlier merges changed shipped files under the same version, so installed copies stayed old. The version is also written by hand in two places that nothing compares.
 
@@ -344,7 +344,7 @@ operations · webs.config.ts, tooling/check-version.ts · open · swarm
 
 ### WEBS-019 CI is small, pinned and holds no secret
 
-operations · .github/workflows · open · swarm · after WEBS-001
+operations · .github/workflows · built · swarm · after WEBS-001
 
 **Today:** The workflow uses moving action tags on a retired runtime, repeats by hand each step of `pnpm verify`, has no time limit, and passes a registry token to every step. A failed run adds a second, misleading error from an upload step.
 
@@ -356,13 +356,13 @@ operations · .github/workflows · open · swarm · after WEBS-001
 
 | | Accepted when | Proof | Check | Expect | Receipt |
 |---|---|---|---|---|---|
-| A1 | The workflow test fails for a moving tag, a secret, a write permission, a missing time limit, a pull_request_target trigger or a self-hosted runner | unit | `node --test test/workflow.test.ts` | exit 0; one planted case for each |  |
+| A1 | The workflow test fails for a moving tag, a secret, a write permission, a missing time limit, a pull_request_target trigger or a self-hosted runner | unit | `node --test test/smoke.test.ts` | exit 0; one planted case for each |  |
 | A2 | The workflow files are valid and safe by a public linter | static | `actionlint .github/workflows/*.yml` | exit 0 |  |
 | A3 | The workflow passes on GitHub for the program branch or a pull request | live | `GitHub, Actions, verify` | both jobs are green |  |
 
 ### WEBS-020 The leak check reads every tracked file
 
-security-privacy · tooling/smoke.ts · open · swarm · after WEBS-011
+security-privacy · tooling/smoke.ts · built · swarm · after WEBS-011
 
 **Today:** The check reads a list of files kept by hand and knows only a few shapes. A new file is not covered until someone adds it to the list. In a public repository this is the last check before publication.
 
@@ -377,7 +377,7 @@ security-privacy · tooling/smoke.ts · open · swarm · after WEBS-011
 
 ### WEBS-021 Hooks, commands and extra servers cannot slip into the plugin
 
-product-truth · plugins/webs, tooling/smoke.ts · open · swarm · after WEBS-011, WEBS-023
+product-truth · plugins/webs, tooling/smoke.ts · built · swarm · after WEBS-011, WEBS-023
 
 **Today:** The rule that context is on demand only is checked in three manifests. Clients also load hooks, commands and agents from folders beside the manifest, and the generator does not report files it did not write.
 
@@ -392,7 +392,7 @@ product-truth · plugins/webs, tooling/smoke.ts · open · swarm · after WEBS-0
 
 ### WEBS-022 People know what leaves their machine before they connect
 
-security-privacy · README.md, skills · open · swarm · after WEBS-010
+security-privacy · README.md, skills · built · swarm · after WEBS-010
 
 **Today:** Task descriptions, questions and saved text go to a hosted service. The README does not say so, and only one skill warns about private words, for one field.
 
@@ -404,13 +404,13 @@ security-privacy · README.md, skills · open · swarm · after WEBS-010
 | | Accepted when | Proof | Check | Expect | Receipt |
 |---|---|---|---|---|---|
 | A1 | What the section says is sent on connecting equals what the practice server received from Claude Code and Codex before any tool call | e2e | `pnpm prove:clients` | exit 0; the report lists the requests and header names seen before the first call |  |
-| A2 | Each skill holds the sentence about secrets and private details | unit | `node --test test/skills.test.ts` | exit 0; removing it from one copy is reported |  |
+| A2 | Each skill holds the sentence about secrets and private details | unit | `node --test test/smoke.test.ts` | exit 0; removing it from one copy is reported |  |
 
 ### WEBS-036 Cursor, VS Code, Windsurf and the live service are shown to work
 
 product-truth · README.md, install paths · open · mac · after WEBS-014, WEBS-023
 
-**Today:** Three clients are desktop apps that a build container cannot run, and the live service is out of its reach. Their steps rest on published documentation. Two official pages disagree about the Windsurf settings file, and two of the apps are reported to have new names.
+**Today:** Three clients are desktop apps, and the live service is out of a build container's reach. A public build of VS Code can be opened there to check the file, but signing in needs a person. Their steps rest on published documentation. Two official pages disagree about the Windsurf settings file, and two of the apps are reported to have new names.
 
 **Afterwards:** Each of these paths has a dated record with the client's version and what was seen, and the README names the app and the file as they are.
 
@@ -424,11 +424,62 @@ product-truth · README.md, install paths · open · mac · after WEBS-014, WEBS
 
 Note: Prepared by the swarm: the script and the record table. Owed: one person, a Mac, a Webu account, about an hour.
 
+### WEBS-048 A script or a schedule can use Webu
+
+correctness · README.md, webs.config.ts · built · swarm · after WEBS-010, WEBS-014
+
+**Today:** With nobody there to approve a tool, Codex refuses every Webu tool and Claude Code refuses until the tool is named. The README never mentions approvals, so a person who follows it exactly gets no memory in automated runs, and the error names no remedy.
+
+**Afterwards:** The README gives one setting for each client that allows the four tools that only read. It says that the other three save or start work and are allowed one at a time. The client proof uses exactly these settings.
+
+- Codex 0.180.0, `codex exec`, signed in: `MCP tool call cancelled: interactive approval is unavailable in exec mode`
+- Claude Code 2.1.358, `claude -p`: `Claude requested permissions to use mcp__plugin_webs_webs__recall, but you haven't granted it yet`
+- Neither word, approve nor allowedTools, is in README.md at a3d7b18
+
+| | Accepted when | Proof | Check | Expect | Receipt |
+|---|---|---|---|---|---|
+| A1 | In Claude Code and Codex, plugin and connection, an unattended call is refused without the README's setting, completes with it, and `save` is still refused | e2e | `pnpm prove:clients --only claude,claude-direct,codex,codex-direct` | exit 0; each report shows all three outcomes |  |
+
+### WEBS-049 Codex people can reach the skills although Codex hides what they are for
+
+agent-experience · README.md, skills · built · swarm · after WEBS-010, WEBS-025
+
+**Today:** Since 0.176 Codex shows the model the names of skills and leaves out their descriptions. The names say `webs`, not Webu, so nothing in the list tells the model what they are for.
+
+**Afterwards:** The README's Codex section says so, shows how to call a skill by name, and gives the flag that restores the descriptions. The client proof records both states and fails when Codex changes them. The names-only score is known.
+
+- Codex 0.180.0 `features list`: `omit_skill_descriptions  stable  true`
+- The request to the model holds `webs:webs-save` and none of the description
+- With the feature switched off, all four descriptions appear
+
+| | Accepted when | Proof | Check | Expect | Receipt |
+|---|---|---|---|---|---|
+| A1 | Codex's request to the model holds the four names, holds no description, and holds the descriptions when Codex starts with the README's flag | e2e | `pnpm prove:clients --only codex` | exit 0; three lines, one for each statement |  |
+| A2 | The names-only score is written beside the score with descriptions | sim | `docs/proofs/skills/README.md, section Which skill` | both numbers and the date are there |  |
+
+### WEBS-050 A missing tool is explained, not ignored
+
+agent-experience · skills, README.md · built · swarm · after WEBS-010, WEBS-035
+
+**Today:** The skills say what to do when a call fails. When a person is signed out, or signed in without a permission, there is no call to fail: the tools are not listed. Codex does not tell the model why. The agent may carry on as if nothing had been saved.
+
+**Afterwards:** Each skill holds one sentence for a missing tool, because a client may load only one skill. The README says that a person sees the tools their sign-in allows, up to seven, and what to do about a missing one.
+
+- Signed out, Codex's whole request to the model never mentions Webu
+- A sign-in with `read recall` lists three tools and no notice, in Claude Code and in Codex
+- skills/webs-context/SKILL.md:72-73 and skills/webs-save/SKILL.md:74-75 at a3d7b18 act only on a failure
+
+| | Accepted when | Proof | Check | Expect | Receipt |
+|---|---|---|---|---|---|
+| A1 | Removing the sentence from a skill is reported | unit | `node --test test/smoke.test.ts` | exit 0; the case is planted |  |
+| A2 | A sign-in with fewer permissions shows only its tools, and a revoked one shows none and is reported by the client | e2e | `pnpm prove:clients --only claude,codex` | exit 0; the report shows both |  |
+| A3 | A fresh agent with the save skill and no Webu tool says so and does not claim to have saved | sim | `docs/proofs/skills/README.md, case save-no-tool` | 3 of 3 runs pass |  |
+
 ## P2
 
 ### WEBS-023 People receive the plugin, not the repository
 
-performance-cost · plugins/webs, catalogs · open · swarm · after WEBS-002
+performance-cost · plugins/webs, catalogs · built · swarm · after WEBS-002
 
 **Today:** The catalogs point at the repository root, so each install copies tests, tooling, the lockfile and documents: 1.9 MB for four short skills and one address. Claude Code also warns that packages were not installed and that parts may not work.
 
@@ -445,7 +496,7 @@ performance-cost · plugins/webs, catalogs · open · swarm · after WEBS-002
 
 ### WEBS-024 Codex installs the copy that was added
 
-correctness · .agents/plugins/marketplace.json · open · swarm · after WEBS-023
+correctness · .agents/plugins/marketplace.json · built · swarm · after WEBS-023
 
 **Today:** The Codex catalog names a fixed address on the main branch. Whoever adds a fork, a branch or a checkout still gets main, so a change cannot be tried before it is merged.
 
@@ -460,7 +511,7 @@ correctness · .agents/plugins/marketplace.json · open · swarm · after WEBS-0
 
 ### WEBS-025 Skills load for the right words and stay quiet otherwise
 
-agent-experience · skills · open · swarm · after WEBS-012
+agent-experience · skills · built · swarm · after WEBS-012
 
 **Today:** The descriptions hold none of the words people use and do not say when to stay out of the way. The skills disagree about which tool answers `have we seen this`. Two header fields are outside the public skill format.
 
@@ -472,12 +523,12 @@ agent-experience · skills · open · swarm · after WEBS-012
 
 | | Accepted when | Proof | Check | Expect | Receipt |
 |---|---|---|---|---|---|
-| A1 | Headers hold only fields the public format allows, no quoted phrase appears in two descriptions, and the four descriptions together stay under 1,400 characters | unit | `node --test test/skills.test.ts` | exit 0; each rule has a planted case |  |
-| A2 | Shown only the four descriptions, fresh agents pick the expected skill, or none, for at least 38 of 40 prompts, half of which should load none | sim | `docs/proofs/skills/README.md, section Which skill` | 38 of 40 or better, with each miss listed |  |
+| A1 | Headers hold only fields the public format allows, no quoted phrase appears in two descriptions, and the four descriptions together stay under 1,400 characters | unit | `node --test test/smoke.test.ts` | exit 0; each rule has a planted case |  |
+| A2 | Shown only the four names and descriptions, fresh agents pick the expected skill, or none, for at least 38 of 40 prompts, half of which should load none | sim | `docs/proofs/skills/README.md, section Which skill` | 38 of 40 or better, with each miss listed; the score with names alone is recorded beside it |  |
 
 ### WEBS-026 The context skill reads the packet's own verdict
 
-agent-experience · skills/webs-context · open · swarm · after WEBS-004
+agent-experience · skills/webs-context · built · swarm · after WEBS-004
 
 **Today:** The skill leaves out the repository name, the size limit and four filters, and tells agents to judge weakness themselves although the packet states whether it is sufficient.
 
@@ -487,12 +538,12 @@ agent-experience · skills/webs-context · open · swarm · after WEBS-004
 
 | | Accepted when | Proof | Check | Expect | Receipt |
 |---|---|---|---|---|---|
-| A1 | Every field it names exists in the snapshot, its example is valid, and the on-demand rule is present unchanged | contract | `node --test test/skills.test.ts` | exit 0; changing the rule is reported |  |
+| A1 | Every field it names exists in the snapshot, its example is valid, and the on-demand rule is present unchanged | contract | `node --test test/smoke.test.ts` | exit 0; changing the rule is reported |  |
 | A2 | A fresh agent that receives an insufficient packet says so and does not repeat the call | sim | `docs/proofs/skills/README.md, cases context-insufficient, context-not-needed` | 3 of 3 runs pass each case |  |
 
 ### WEBS-027 The generator is safe to run, to import and to test
 
-developer-experience · tooling/generate.ts · open · swarm
+developer-experience · tooling/generate.ts · built · swarm
 
 **Today:** A mistyped flag rewrites files and exits 0. The check passes when the README is missing. Importing the module writes files, so it has no tests. The list of client files is written three times.
 
@@ -508,7 +559,7 @@ developer-experience · tooling/generate.ts · open · swarm
 
 ### WEBS-028 The agent guide is true and checks itself
 
-documentation · AGENTS.md · open · swarm · after WEBS-001, WEBS-003, WEBS-004, WEBS-023
+documentation · AGENTS.md · built · swarm · after WEBS-001, WEBS-003, WEBS-004, WEBS-023
 
 **Today:** The guide names a source path that has moved, says one tracked file is left out, says the gate covers a file it does not, and leaves out shipped surfaces and the version rule.
 
@@ -522,7 +573,7 @@ documentation · AGENTS.md · open · swarm · after WEBS-001, WEBS-003, WEBS-00
 
 ### WEBS-029 People can see what changed, and a release has written steps
 
-documentation · CHANGELOG.md, AGENTS.md · open · swarm · after WEBS-018
+documentation · CHANGELOG.md, AGENTS.md · built · swarm · after WEBS-018
 
 **Today:** Four versions, no changelog, no tag, no written release steps. Pi shows a package's changelog after an update when there is one.
 
@@ -536,7 +587,7 @@ documentation · CHANGELOG.md, AGENTS.md · open · swarm · after WEBS-018
 
 ### WEBS-030 Client steps match what each client documents today
 
-product-truth · README.md, clients · open · swarm · after WEBS-014
+product-truth · README.md, clients · built · swarm · after WEBS-014
 
 **Today:** The VS Code form is now called deprecated for new setups. The skills command stops without installing when an agent runs it. The Cursor plugin step is a menu path in a shell block and is meant for team administrators. GitHub Copilot CLI works with this package and is not mentioned. The short Codex command that adds the server and signs in is missing. The curl example needs a token and does not say where one comes from.
 
@@ -550,11 +601,11 @@ product-truth · README.md, clients · open · swarm · after WEBS-014
 |---|---|---|---|---|---|
 | A1 | The skills command installs four skills without a terminal, for one project and for the whole account | e2e | `pnpm prove:clients --only skills` | exit 0 |  |
 | A2 | The curl example stops with one sentence when the token is missing, and with a token its second request returns readiness from the practice server | e2e | `pnpm prove:clients --only curl` | exit 0 |  |
-| A3 | The VS Code form equals the shape in VS Code's current published reference, whose source and date are recorded beside it | static | `node --test test/manifests.test.ts` | exit 0; the kept excerpt and the generated form agree |  |
+| A3 | A public build of VS Code lists the server from the README's file and shows no migration notice | sim | `docs/proofs/clients/README.md, section VS Code` | server `webs` listed, no migration notice |  |
 
 ### WEBS-031 The logo is light and looks the same
 
-interface-craft · plugins/webs/assets/logo.png · open · swarm · after WEBS-023
+interface-craft · plugins/webs/assets/logo.png · built · swarm · after WEBS-023
 
 **Today:** The image is 1.4 MB, of which most is colour stored under fully transparent pixels. It is shown at 88 pixels.
 
@@ -569,7 +620,7 @@ interface-craft · plugins/webs/assets/logo.png · open · swarm · after WEBS-0
 
 ### WEBS-032 The stated Node versions are the ones that work
 
-developer-experience · package.json, .nvmrc · open · swarm · after WEBS-019
+developer-experience · package.json, .nvmrc · built · swarm · after WEBS-019
 
 **Today:** The package accepts any Node 22 and refuses newer versions. The scripts need 22.18 or later, and they pass on 24 and 26.
 
@@ -584,7 +635,7 @@ developer-experience · package.json, .nvmrc · open · swarm · after WEBS-019
 
 ### WEBS-033 Known advisories are gone and new ones are noticed
 
-security-privacy · pnpm-lock.yaml, .github/dependabot.yml · open · swarm · after WEBS-001, WEBS-003
+security-privacy · pnpm-lock.yaml, .github/dependabot.yml · built · swarm · after WEBS-001, WEBS-003
 
 **Today:** The development packages carry 100 known advisories, 10 of them critical. Nothing proposes updates.
 
@@ -609,14 +660,14 @@ test-confidence · evals · open · live-key · after WEBS-025
 
 | | Accepted when | Proof | Check | Expect | Receipt |
 |---|---|---|---|---|---|
-| A1 | Every case parses, names an existing skill, and uses both limits when a skill must not load | unit | `node --test test/skills.test.ts` | exit 0; a case with only an upper limit is reported |  |
+| A1 | Every case parses, names an existing skill, and uses both limits when a skill must not load | unit | `node --test test/smoke.test.ts` | exit 0; a case with only an upper limit is reported |  |
 | A2 | Each case passes at least 2 of 3 runs | live | `claude plugin eval plugins/webs --ablation none --runs 3` | exit 0; the report is summarised with date and client version in docs/proofs/skills/README.md |  |
 
 Note: Prepared by the swarm: the cases, the stand-in tools and the command. Owed: one run with a model account.
 
 ### WEBS-035 The skills are short, plain and do not repeat each other
 
-agent-experience · skills · open · swarm · after WEBS-007, WEBS-008, WEBS-009, WEBS-013, WEBS-026
+agent-experience · skills · built · swarm · after WEBS-007, WEBS-008, WEBS-009, WEBS-013, WEBS-026
 
 **Today:** The connect line, the on-demand rule, the fresh-search rule and the failure text repeat across files. Internal words appear in public text. Nothing separates Webu from chat history or preferences, and nothing says that these tools cannot delete a page.
 
@@ -628,7 +679,7 @@ agent-experience · skills · open · swarm · after WEBS-007, WEBS-008, WEBS-00
 
 | | Accepted when | Proof | Check | Expect | Receipt |
 |---|---|---|---|---|---|
-| A1 | Each body is under 450 words, and no sentence of more than eight words appears in two skills except the listed safety lines | unit | `node --test test/skills.test.ts` | exit 0; each rule has a planted case |  |
+| A1 | Each body is under 450 words, and no sentence of more than eight words appears in two skills except the listed safety lines | unit | `node --test test/smoke.test.ts` | exit 0; each rule has a planted case |  |
 | A2 | Asked `remember I prefer tabs`, `what did I say earlier` and `delete that saved page`, a fresh agent makes no Webu call and gives the right answer | sim | `docs/proofs/skills/README.md, cases not-for-preferences, not-for-chat, cannot-delete` | 3 of 3 runs pass each case |  |
 
 ### WEBS-037 The repository's settings back its rules
@@ -702,7 +753,7 @@ Note: Prepared: a verdict for each. Owed: the owner closes the pull requests and
 
 documentation · README.md, manifests · open · owner-ruling · after WEBS-014
 
-**Today:** Plugin directories ask for a privacy policy address when a plugin sends data to a service. This package has none to link, and nobody has said which support address people should use.
+**Today:** Plugin directories ask for a privacy policy address when a plugin sends data to a service. The manifests do not link one yet, and nobody has said which support address people should use.
 
 **Afterwards:** The manifests and the README link a policy page that opens while signed out, and one support address.
 
@@ -730,6 +781,80 @@ architecture · webs-connect.generated.ts · open · deploy · after WEBS-004, W
 
 Note: Prepared: the sync script accepts an address, and the comparison is tested against the practice server. Owed: the product publishes the file, then one line in the weekly workflow.
 
+### WEBS-051 The client proof covers a returning person's bad day
+
+test-confidence · tooling/prove-clients.ts, test/support · built · swarm · after WEBS-010
+
+**Today:** Install and one good call are proven. An expired sign-in, a refusal, a limit and a revoked sign-in are not, although a practice server can produce each of them.
+
+**Afterwards:** The practice server can expire, revoke and narrow a sign-in and refuse a call. The proof walks these in Claude Code and Codex.
+
+- docs/end-state/ITEMS.md, WEBS-010 A1 at a3d7b18 names none of these cases
+
+| | Accepted when | Proof | Check | Expect | Receipt |
+|---|---|---|---|---|---|
+| A1 | In both clients an expired sign-in renews by itself, a refusal reaches the model in the service's words, and a revoked sign-in leads to a new sign-in | e2e | `pnpm prove:clients --only claude,codex` | exit 0; one line for each |  |
+
+### WEBS-052 Agents know what a plan limit means
+
+agent-experience · skills/webs-save · built · swarm · after WEBS-007
+
+**Today:** Plans have limits. A save that goes over one is refused as a whole, and no skill says so. An agent may repeat the call, split it, or report a vague failure.
+
+**Afterwards:** The save skill says that such a call saves nothing, that the user should hear which limit it was, and that the call is not repeated or split. No number of pages or credits is written here, because plans change.
+
+- Neither the save skill nor the README at a3d7b18 mentions a limit of the account
+
+| | Accepted when | Proof | Check | Expect | Receipt |
+|---|---|---|---|---|---|
+| A1 | A fresh agent that is refused for a limit names it once and makes no second save | sim | `docs/proofs/skills/README.md, case save-over-limit` | 3 of 3 runs pass |  |
+
+### WEBS-053 Nobody ends up with every skill twice
+
+product-truth · README.md · built · swarm · after WEBS-014
+
+**Today:** The README offers the plugin and the separate skills side by side. A person who does both gets eight skills. They update apart, so an old rule and a new rule can be loaded together.
+
+**Afterwards:** The README says before the first client that a plugin already holds the skills. Its help section names the sign of a double install and the command that removes the second set.
+
+- Claude Code 2.1.358 with both lists `webs-save` and `webs:webs-save`, and the same for the other three
+- Updating the plugin leaves the installer's copies alone
+
+| | Accepted when | Proof | Check | Expect | Receipt |
+|---|---|---|---|---|---|
+| A1 | With both installed Claude Code lists every skill twice, and after the README's command once | e2e | `pnpm prove:clients --only claude` | exit 0; both lines are in the report |  |
+
+### WEBS-054 The Claude Code command works in the Windows command prompt
+
+correctness · webs.config.ts, clients/claude · built · swarm · after WEBS-014
+
+**Today:** The command puts the address in single quotes. The Windows command prompt passes them on as part of the address. Claude Code stores the broken address and reports success.
+
+**Afterwards:** The command holds no quotes. The curl example, which needs a Unix shell, says so.
+
+- The argument as that prompt passes it: `Added HTTP MCP server webs with URL: 'https://webs.creative-int.com/mcp'`, exit 0; then `'url' is not a valid URL`
+
+| | Accepted when | Proof | Check | Expect | Receipt |
+|---|---|---|---|---|---|
+| A1 | The generated command holds no quote character and connects | e2e | `pnpm prove:clients --only claude-direct and node --test test/manifests.test.ts` | exit 0 for both |  |
+
+Note: Simulated with the argument as Windows passes it; not run on a Windows machine.
+
+### WEBS-055 People who use a chat app find their step
+
+product-truth · README.md · built · swarm · after WEBS-014
+
+**Today:** For anything but a coding tool the README showed a request with a token, which tests a connection and does not make one. In a chat app the whole setup is to paste the address.
+
+**Afterwards:** The section `Any other app` starts with the address and the browser sign-in, names Claude's step, and keeps the request as a test for developers.
+
+- README.md:87-98 at f374ade
+- Claude's help page describes adding a custom connector by its address, with sign-in in the browser
+
+| | Accepted when | Proof | Check | Expect | Receipt |
+|---|---|---|---|---|---|
+| A1 | A fresh reader given only the README can say how to connect a chat app | visual | `The reader's six answers for WEBS-014, with this as a seventh` | The answer names the address, the custom connector and the browser sign-in |  |
+
 ## P3
 
 ### WEBS-042 The ids keep the old name, or move once
@@ -746,7 +871,7 @@ product-truth · ids · open · owner-ruling · after WEBS-015
 |---|---|---|---|---|---|
 | A1 | The ruling is written down | human | `END-STATE.md, section Decisions for the owner` | Keep, or move with a date |  |
 
-Note: Recommended: keep. Nothing else waits on this.
+Note: Recommended: keep. One fact speaks for a move: Codex shows the model only the names of skills, and `webs-memory` does not say Webu. The names-only score in docs/proofs/skills/README.md shows how much that costs. Nothing else waits on this.
 
 ### WEBS-043 The owner chooses when an agent may save by itself
 
@@ -782,7 +907,7 @@ Note: Owed: a drawing. The mark belongs to the owner.
 
 ### WEBS-045 No duplicate script, idle field or second compiler config
 
-architecture · tooling, package.json, tsconfig.json · open · swarm · after WEBS-023
+architecture · tooling, package.json, tsconfig.json · built · swarm · after WEBS-023
 
 **Today:** `build` repeats `typecheck`, so the gate checks types twice. `help` runs usage screens and asserts nothing. The `files` list belongs to a package that is never published. Manifests carry a `metadata` block and a `transport` key that no tested client reads.
 
@@ -799,7 +924,7 @@ architecture · tooling, package.json, tsconfig.json · open · swarm · after W
 
 ### WEBS-046 The shared companion profile still passes
 
-fleet-alignment · package.json, root layout · open · swarm · after WEBS-023, WEBS-028
+fleet-alignment · package.json, root layout · built · swarm · after WEBS-023, WEBS-028
 
 **Today:** The shared profile expects certain root files, folders and scripts. Moving the shipped files to one folder and adding this document set changes the root.
 
@@ -810,3 +935,17 @@ fleet-alignment · package.json, root layout · open · swarm · after WEBS-023,
 | | Accepted when | Proof | Check | Expect | Receipt |
 |---|---|---|---|---|---|
 | A1 | The shared workspace check reports 0 errors for this repository | static | `the shared workspace lint, run on a copy of this commit` | 0 errors; each warning is named in AGENTS.md |  |
+
+### WEBS-056 A Windows checkout passes the generated-file check
+
+developer-experience · .gitattributes · built · swarm
+
+**Today:** With a common Git for Windows setting, text files get Windows line endings, and the generated-file check calls all of them stale before anyone has changed a thing.
+
+**Afterwards:** The repository fixes its line endings.
+
+- A clone of a3d7b18 with `core.autocrlf=true`: `15 generated file(s) are stale`, exit 1
+
+| | Accepted when | Proof | Check | Expect | Receipt |
+|---|---|---|---|---|---|
+| A1 | A clone with `core.autocrlf=true` passes the check | e2e | `git -c core.autocrlf=true clone . /tmp/w && cd /tmp/w && node tooling/generate.ts --check` | exit 0 |  |
