@@ -165,6 +165,7 @@ const PLANTED: Record<string, Array<[string, (copy: Copy) => void, RegExp]>> = {
 		["stored credentials", (copy) => copy.change(VERIFY, "persist-credentials: false", "persist-credentials: true"), /persist-credentials: false/],
 		["a gate that cannot fail", (copy) => copy.change(VERIFY, "- run: pnpm verify", "- run: pnpm verify || true"), /lets a failed step pass/],
 		["no gate", (copy) => copy.change(VERIFY, "      - run: pnpm verify\n", ""), /must run "pnpm verify"/],
+		["no version check", (copy) => copy.change(VERIFY, "pnpm check:version", "echo"), /must check the version/],
 		["a job's own permission", (copy) => copy.change(VERIFY, "    timeout-minutes: 15", "    timeout-minutes: 15\n    permissions: write-all"), /may not set permissions/],
 	],
 };

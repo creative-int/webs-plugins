@@ -251,6 +251,7 @@ export const RULES: Record<string, Rule> = {
 		return repo.files
 			.filter((path) => path.startsWith(".github/workflows/"))
 			.flatMap((path) => checkWorkflow(parseYaml(repo.read(path)) as Workflow, repo.read(path)).map((problem) => `${path}: ${problem}`))
+			.concat(repo.read(".github/workflows/verify.yml").includes('run: pnpm check:version --base "$BASE"') ? [] : [".github/workflows/verify.yml: must check the version of a shipped change"])
 			.concat(
 				["pnpm verify", "pnpm prove:clients"]
 					.filter((command) => !runs(parseYaml(repo.read(".github/workflows/verify.yml")) as Workflow).includes(command))

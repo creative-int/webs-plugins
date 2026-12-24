@@ -10,7 +10,7 @@ import { run } from "node:test";
 import { spec } from "node:test/reporters";
 
 /** Raise this when you add tests. */
-export const EXPECTED = { files: 7, tests: 228 };
+export const EXPECTED = { files: 7, tests: 229 };
 
 export type Count = { passed: number; failed: number; skipped: string[]; byFile: Map<string, number> };
 
