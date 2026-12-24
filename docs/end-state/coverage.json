@@ -1,0 +1,268 @@
+{
+	"commit": "f374adebbf083bb9455d1ac89d221821dfff818f",
+	"entries": [
+		{
+			"glob": "{.agents/plugins,.claude-plugin,.cursor-plugin}/marketplace.json",
+			"reader": "installs, siblings",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-023",
+				"WEBS-024"
+			],
+			"note": "Generated; read in full and installed in the real clients"
+		},
+		{
+			"glob": "{.claude-plugin,.codex-plugin,.cursor-plugin}/plugin.json",
+			"reader": "installs, guards",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-015",
+				"WEBS-017",
+				"WEBS-021",
+				"WEBS-045"
+			],
+			"note": "Generated; read in full"
+		},
+		{
+			"glob": ".mcp.json",
+			"reader": "installs",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-023",
+				"WEBS-045"
+			]
+		},
+		{
+			"glob": "clients/**",
+			"reader": "installs",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-030"
+			]
+		},
+		{
+			"glob": "server.json",
+			"reader": "installs, contract",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-016",
+				"WEBS-038"
+			]
+		},
+		{
+			"glob": "webs-connect.generated.ts",
+			"reader": "contract, guards",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-004",
+				"WEBS-005"
+			]
+		},
+		{
+			"glob": "webs.config.ts",
+			"reader": "contract, installs, guidance",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-004",
+				"WEBS-015",
+				"WEBS-018"
+			]
+		},
+		{
+			"glob": "extensions/**",
+			"reader": "runtime, contract",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-003"
+			]
+		},
+		{
+			"glob": "skills/webs-memory/SKILL.md",
+			"reader": "guidance, contract",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-009",
+				"WEBS-025",
+				"WEBS-035"
+			]
+		},
+		{
+			"glob": "skills/webs-save/SKILL.md",
+			"reader": "guidance, contract",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-007",
+				"WEBS-025",
+				"WEBS-043"
+			]
+		},
+		{
+			"glob": "skills/webs-recall-ask/SKILL.md",
+			"reader": "guidance, contract",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-008",
+				"WEBS-025"
+			]
+		},
+		{
+			"glob": "skills/webs-context/SKILL.md",
+			"reader": "guidance, contract",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-025",
+				"WEBS-026"
+			]
+		},
+		{
+			"glob": "README.md",
+			"reader": "installs, guidance",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-014",
+				"WEBS-015",
+				"WEBS-022",
+				"WEBS-030"
+			]
+		},
+		{
+			"glob": "{AGENTS,CLAUDE}.md",
+			"reader": "guidance, siblings",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-028"
+			],
+			"note": "CLAUDE.md is a link to AGENTS.md"
+		},
+		{
+			"glob": "LICENSE",
+			"reader": "installs",
+			"depth": "full",
+			"verdict": "clean",
+			"items": []
+		},
+		{
+			"glob": "assets/logo.png",
+			"reader": "installs",
+			"depth": "binary",
+			"verdict": "items",
+			"items": [
+				"WEBS-031",
+				"WEBS-044"
+			],
+			"note": "Measured and looked at on light and dark grounds"
+		},
+		{
+			"glob": "{package.json,.npmrc,.nvmrc,.gitignore}",
+			"reader": "guards, runtime",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-001",
+				"WEBS-002",
+				"WEBS-032",
+				"WEBS-045",
+				"WEBS-046"
+			]
+		},
+		{
+			"glob": "pnpm-lock.yaml",
+			"reader": "guards",
+			"depth": "generated",
+			"verdict": "items",
+			"items": [
+				"WEBS-001",
+				"WEBS-033"
+			],
+			"note": "Checked by script: every source host and every advisory"
+		},
+		{
+			"glob": "{tsconfig.json,test/tsconfig.json}",
+			"reader": "guards",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-045"
+			]
+		},
+		{
+			"glob": "tooling/{battery,run-battery}.ts",
+			"reader": "guards",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-001",
+				"WEBS-006",
+				"WEBS-010"
+			]
+		},
+		{
+			"glob": "tooling/generate.ts",
+			"reader": "guards, installs",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-014",
+				"WEBS-027"
+			]
+		},
+		{
+			"glob": "tooling/smoke.ts",
+			"reader": "guards",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-011",
+				"WEBS-012",
+				"WEBS-020",
+				"WEBS-021"
+			]
+		},
+		{
+			"glob": "tooling/sync-webs-connect.ts",
+			"reader": "contract, guards",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-004",
+				"WEBS-005",
+				"WEBS-006"
+			]
+		},
+		{
+			"glob": "test/*.test.ts",
+			"reader": "runtime, guards",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-003",
+				"WEBS-010",
+				"WEBS-011"
+			]
+		},
+		{
+			"glob": ".github/workflows/verify.yml",
+			"reader": "guards, siblings",
+			"depth": "full",
+			"verdict": "items",
+			"items": [
+				"WEBS-006",
+				"WEBS-019"
+			]
+		}
+	]
+}

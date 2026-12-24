@@ -1,0 +1,2269 @@
+{
+	"schemaVersion": 1,
+	"repo": "webs-plugins",
+	"dimensions": [
+		{
+			"id": "product-truth",
+			"ten": "Every step, promise and tool described here is what the client and the service do, and each command a person is told to run has been run",
+			"before": 3,
+			"beforeEvidence": [
+				"`pi install` fails without a private token",
+				"The skills refuse a kind of save that the product accepts",
+				"Codex users finish the documented steps without being signed in"
+			],
+			"after": null,
+			"afterEvidence": []
+		},
+		{
+			"id": "correctness",
+			"ten": "Every shipped file is valid for the program that reads it, and every path through the package ends in success or in a clear next step",
+			"before": 4,
+			"beforeEvidence": [
+				"server.json fails the registry's schema",
+				".cursor-plugin/plugin.json fails Cursor's schema",
+				"Both plugin installs work in Claude Code 2.1.358 and Codex 0.180.0"
+			],
+			"after": null,
+			"afterEvidence": []
+		},
+		{
+			"id": "security-privacy",
+			"ten": "The address that receives sign-ins cannot change unnoticed, nothing private can be published, people know what is sent, and agents treat saved text as information",
+			"before": 4,
+			"beforeEvidence": [
+				"No check ties the copies of the address together",
+				"The leak check reads a list kept by hand",
+				"No text says what leaves the machine",
+				"No credential was found in the history of any branch"
+			],
+			"after": null,
+			"afterEvidence": []
+		},
+		{
+			"id": "test-confidence",
+			"ten": "From a clean clone, offline, each rule has a planted mistake that turns it red, and one command proves every install path in the real clients",
+			"before": 3,
+			"beforeEvidence": [
+				"78 of 193 deliberate mistakes were noticed",
+				"The battery stayed green through eleven faults in the shipped code",
+				"The generated-file check caught every hand edit of the files it owns"
+			],
+			"after": null,
+			"afterEvidence": []
+		},
+		{
+			"id": "architecture",
+			"ten": "One source for each fact, one folder that people receive, and no code that a client already provides",
+			"before": 4,
+			"beforeEvidence": [
+				"Tool facts are written by hand in four places",
+				"About 900 lines repeat what Pi's own MCP client does",
+				"One config and one generator already write the manifests"
+			],
+			"after": null,
+			"afterEvidence": []
+		},
+		{
+			"id": "agent-experience",
+			"ten": "The right skill loads for the right words, says how to finish each path and when to stop, and costs little context",
+			"before": 4,
+			"beforeEvidence": [
+				"None of the four descriptions holds the words people use",
+				"Of 21 walked situations 2 are clearly right, 6 partly, 13 wrong or silent",
+				"On-demand context is stated clearly and consistently"
+			],
+			"after": null,
+			"afterEvidence": []
+		},
+		{
+			"id": "interface-craft",
+			"ten": "The README, the listing and the logo read and look composed on light and dark pages, wide and narrow",
+			"before": 4,
+			"beforeEvidence": [
+				"README.md:26-141 is eleven install sections with no recommendation",
+				"Two sentences name a file that is not a file"
+			],
+			"after": null,
+			"afterEvidence": []
+		},
+		{
+			"id": "performance-cost",
+			"ten": "An installed copy holds only what it needs, under 150 KB, and the text every session carries has a budget",
+			"before": 4,
+			"beforeEvidence": [
+				"1.9 MB per install",
+				"About 172 tokens per session for the four descriptions"
+			],
+			"after": null,
+			"afterEvidence": []
+		},
+		{
+			"id": "developer-experience",
+			"ten": "A stranger clones, installs, passes the gate in under a minute and knows how to change one thing",
+			"before": 2,
+			"beforeEvidence": [
+				"`pnpm install` ends with 401",
+				"Node 22.17 is accepted and cannot run the scripts"
+			],
+			"after": null,
+			"afterEvidence": []
+		},
+		{
+			"id": "operations",
+			"ten": "CI is pinned, bounded, without secrets, and proves what it says; a release has written steps; a version change is enforced; staleness is visible",
+			"before": 3,
+			"beforeEvidence": [
+				".github/workflows/verify.yml uses moving tags, no time limit and a token in every step",
+				"Three merges changed shipped files under an old version"
+			],
+			"after": null,
+			"afterEvidence": []
+		},
+		{
+			"id": "documentation",
+			"ten": "Every document is true of the tree, and a check notices when it stops being true",
+			"before": 4,
+			"beforeEvidence": [
+				"AGENTS.md:13, :28-31 and :65-67 are not true",
+				"No changelog"
+			],
+			"after": null,
+			"afterEvidence": []
+		},
+		{
+			"id": "fleet-alignment",
+			"ten": "The shared companion profile passes, and the contract, names and ids agree with the product",
+			"before": 6,
+			"beforeEvidence": [
+				"The shared check reports 0 errors and 0 warnings",
+				"The tool schemas differ from the product in 41 places"
+			],
+			"after": null,
+			"afterEvidence": []
+		}
+	],
+	"items": [
+		{
+			"id": "WEBS-001",
+			"title": "Anyone can clone, install and run every check with public packages only",
+			"dimension": "developer-experience",
+			"area": "package.json, pnpm-lock.yaml",
+			"problem": "One development dependency exists only in a private registry. Without a token, `pnpm install` stops with 401, so nobody outside the organisation can run a check or contribute. The same dependency brings a registry file that the agent guide says is left out on purpose, and most of a 656-entry lockfile.",
+			"evidence": [
+				"package.json:83 pins the private dependency; its only users are tooling/battery.ts and test/battery.test.ts",
+				"In a clean clone, `pnpm install --frozen-lockfile` ends with ERR_PNPM_FETCH_401 and exit 1",
+				"AGENTS.md:65-67 lists .npmrc as an intentional omission, but .npmrc is tracked"
+			],
+			"endState": "The repository uses packages from the public npm registry and carries no registry file and no token. A stranger installs and passes the whole gate in one try.",
+			"steps": [
+				"Remove the private dependency, .npmrc and the battery that needs them",
+				"Move what the battery was meant to prove to WEBS-010 and WEBS-011",
+				"Regenerate the lockfile from the public registry",
+				"Add a rule that refuses a private scope, a registry file or a tarball from another host"
+			],
+			"paths": [
+				"package.json",
+				"pnpm-lock.yaml",
+				".npmrc",
+				"tooling/battery.ts",
+				"tooling/run-battery.ts",
+				"test/battery.test.ts",
+				"tooling/smoke.ts"
+			],
+			"dependsOn": [],
+			"priority": "P0",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "A fresh clone with an empty home folder and no token installs and passes the full gate",
+					"proof": "e2e",
+					"check": "git clone <repo> t && cd t && env -i HOME=$(mktemp -d) PATH=$PATH sh -c 'pnpm install --frozen-lockfile && pnpm verify'",
+					"expect": "exit 0 with no request to a private host",
+					"counterexample": "Commit f374ade: install ends with 401"
+				},
+				{
+					"id": "A2",
+					"statement": "Every package in the lockfile comes from the public npm registry, and no registry file is tracked",
+					"proof": "unit",
+					"check": "node --test test/smoke.test.ts",
+					"expect": "exit 0; adding a private-scope dependency, a foreign tarball or .npmrc to a copy is reported by name",
+					"counterexample": "The dependency list and .npmrc at f374ade"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-002",
+			"title": "`pi install` works for everyone",
+			"dimension": "product-truth",
+			"area": "package.json, Pi package",
+			"problem": "`pi install git:github.com/creative-int/webs-plugins` fails for anyone without a private token, because Pi runs an npm install over the same package file. Current Pi removes the clone and exits 1. The package also pins one old Pi version and ships a library that Pi supplies itself.",
+			"evidence": [
+				"Pi 1.11.0 and 0.80.10 both print `npm error code E401` and exit 1 in an empty home folder",
+				"package.json:71-81 lists typebox as a dependency and pins the Pi peer to 0.80.10",
+				"Pi 1.11.0 warns at each start that typebox must be a peer dependency"
+			],
+			"endState": "The package has no run-time dependencies. It installs, updates and uninstalls on current Pi with no warning.",
+			"steps": [
+				"Remove run-time and peer dependencies once WEBS-003 removes the code that needs them",
+				"Point the Pi manifest at the shipped skills folder",
+				"Install from a local git server in an empty home folder, in the client proof"
+			],
+			"paths": [
+				"package.json",
+				"extensions/**",
+				"tooling/prove-clients.ts"
+			],
+			"dependsOn": [
+				"WEBS-001",
+				"WEBS-003"
+			],
+			"priority": "P0",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "In an empty home folder without a token, the documented command installs the package, and Pi lists four Webu skills and the `webs` server",
+					"proof": "e2e",
+					"check": "pnpm prove:clients --only pi",
+					"expect": "exit 0; the report names the Pi version, 4 skills and 1 server, and stderr has no warning",
+					"counterexample": "The package at f374ade ends with E401"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-003",
+			"title": "Pi signs in and calls Webu through its own MCP client",
+			"dimension": "architecture",
+			"area": "extensions",
+			"problem": "The Pi extension carries its own HTTP client, token lookup and copies of seven tool schemas, about 900 lines. A person who signs in with today's Webu command line is not signed in for Pi, because the extension reads only the old settings path, and the error sends them back to the same command. It also reports a failed tool result as a success, rewrites saved text that mentions tokens, has no time or size limit, and registers bare names such as `ask` and `run`, so one other extension with the same name stops Pi from starting. Since version 0.99.0 Pi has its own MCP client, with browser sign-in, refresh, limits, prefixed names and live tool descriptions.",
+			"evidence": [
+				"extensions/transport.ts:172-192 reads only the old path and variable names",
+				"extensions/transport.ts:329-346 never reads `isError`",
+				"extensions/transport.ts:397-431 blanks any value whose field name contains token or secret",
+				"extensions/schemas.ts:29 calls itself an exact mirror; it differs from the shipped contract in 41 places",
+				"Pi 1.11.0 against a local server: an extension of four lines signed in through the browser flow and connected with 7 tools"
+			],
+			"endState": "The extension is one short file that registers the `webs` server with Pi. Pi owns sign-in, refresh, retries, limits and tool names. On a Pi that is too old, it says which version is needed and does not stop Pi. The old transport, schemas, types and their tests are gone.",
+			"steps": [
+				"Write the failing test: load the extension with a strict stand-in that refuses every Pi call except server registration",
+				"Replace the extension with the registration",
+				"Handle a Pi without the registration call",
+				"Delete the transport, schemas, types and their tests",
+				"Say in the changelog that Pi 0.99.0 or later is needed, and that sign-in is now `/mcp login webs`"
+			],
+			"paths": [
+				"extensions/**",
+				"test/webs.test.ts",
+				"test/pi.test.ts",
+				"tsconfig.json",
+				"test/tsconfig.json"
+			],
+			"dependsOn": [],
+			"priority": "P0",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Loading the extension registers one server, `webs`, at the snapshot's address, and calls nothing else on Pi",
+					"proof": "unit",
+					"check": "node --test test/pi.test.ts",
+					"expect": "exit 0",
+					"counterexample": "Adding any other Pi call, a second server or another address turns the test red"
+				},
+				{
+					"id": "A2",
+					"statement": "In real Pi, `/mcp login webs` completes a browser sign-in against the practice server, after which 7 tools are connected and a call returns its result",
+					"proof": "e2e",
+					"check": "pnpm prove:clients --only pi",
+					"expect": "exit 0; the report shows connected, 7 tools and one completed call",
+					"counterexample": "At f374ade a new command-line sign-in is not found"
+				},
+				{
+					"id": "A3",
+					"statement": "A Pi without server registration still starts, loads the skills and prints one line that names the version it needs",
+					"proof": "e2e",
+					"check": "pnpm prove:clients --only pi-old",
+					"expect": "exit 0; the line names 0.99.0",
+					"counterexample": "Without the check, Pi 0.80.10 exits 1 while loading the extension"
+				}
+			],
+			"status": "open",
+			"receipts": [],
+			"note": "Decision taken here and listed for the owner: people on Pi older than 0.99.0, or who relied on Pi reusing the command line's sign-in, must update Pi and sign in once."
+		},
+		{
+			"id": "WEBS-004",
+			"title": "The whole public tool contract comes from one snapshot",
+			"dimension": "architecture",
+			"area": "tooling/sync-webs-connect.ts, webs-connect.generated.ts",
+			"problem": "The snapshot holds only tool names. Descriptions, scopes, inputs, the README table and the skills are separate copies written by hand, and they have fallen behind the product. The sync script copies every field of its source into this public repository without a list of allowed ones.",
+			"evidence": [
+				"webs-connect.generated.ts holds a list of seven names",
+				"webs.config.ts:145-188, extensions/schemas.ts and README.md:181-189 each restate the tools",
+				"tooling/sync-webs-connect.ts:52-68 spreads the whole source",
+				"Three unknown fields added to a copy of the source were all written to the generated file"
+			],
+			"endState": "One generated snapshot holds the address, the six client setups, and for each tool its name, scopes, description and inputs, exactly as an ordinary connection sees them. The sync script copies only named fields and refuses everything else.",
+			"steps": [
+				"Define the source format, version 2, with a `contract` section",
+				"Copy by allowlist; refuse unknown fields, unknown schema keywords, token-shaped text, other hosts and private file names",
+				"Refuse any scope outside the public list and any input that ordinary connections are not shown",
+				"Generate tool lists and scope lists from it and delete the hand-written copies"
+			],
+			"paths": [
+				"tooling/sync-webs-connect.ts",
+				"webs-connect.generated.ts",
+				"webs.config.ts",
+				"tooling/generate.ts",
+				"test/contract.test.ts"
+			],
+			"dependsOn": [],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "The sync script refuses a source with an unknown field, an unknown schema keyword, a token-shaped value, another host, a file path or a scope outside the public list, and writes nothing",
+					"proof": "unit",
+					"check": "node --test test/contract.test.ts",
+					"expect": "exit 0; one case for each refusal names the field",
+					"counterexample": "At f374ade all of these are written"
+				},
+				{
+					"id": "A2",
+					"statement": "The snapshot equals the product's shipped tool list for an ordinary connection: names, order, scopes, descriptions and inputs",
+					"proof": "contract",
+					"check": "node tooling/sync-webs-connect.ts --check --source <the product's current connect manifest>",
+					"expect": "exit 0 and `up to date`",
+					"counterexample": "Changing one limit in the source prints that field and exits 1"
+				},
+				{
+					"id": "A3",
+					"statement": "No tool name, scope or input list is written by hand outside the snapshot",
+					"proof": "unit",
+					"check": "node --test test/smoke.test.ts",
+					"expect": "exit 0; a hand-added tool row or scope in a copy is reported",
+					"counterexample": "The table and scope lines at f374ade"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-005",
+			"title": "A hand edit to the snapshot or to the server address turns the gate red",
+			"dimension": "security-privacy",
+			"area": "webs-connect.generated.ts, tooling/smoke.ts",
+			"problem": "The snapshot is marked do-not-edit, but no check recomputes anything about it, and the server address is repeated by hand in the extension, the skills, the README and the config. The address is where everyone's sign-in goes, so a change to any copy must be noticed.",
+			"evidence": [
+				"tooling/generate.ts:335-360 reads the snapshot and never checks it",
+				"extensions/transport.ts:11, skills/webs-memory/SKILL.md and README.md:19 repeat the address by hand",
+				"AGENTS.md:28-31 says the gate fails on such a change"
+			],
+			"endState": "The snapshot carries a digest of its own content, and the gate recomputes it. The address is written once. Every address and link in the repository is on a short list of allowed hosts.",
+			"steps": [
+				"Write the digest in the sync script and check it in `check:generated`",
+				"Take the address from the snapshot everywhere",
+				"Add the host list with a planted case for each file kind"
+			],
+			"paths": [
+				"tooling/sync-webs-connect.ts",
+				"tooling/generate.ts",
+				"tooling/smoke.ts",
+				"test/smoke.test.ts",
+				"extensions/index.ts"
+			],
+			"dependsOn": [
+				"WEBS-004"
+			],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Changing any value in the snapshot by hand fails the generated-file check",
+					"proof": "unit",
+					"check": "node --test test/generate.test.ts",
+					"expect": "exit 0; one case per field kind: address, tool, scope, client, digest",
+					"counterexample": "At f374ade a renamed tool in the snapshot passes"
+				},
+				{
+					"id": "A2",
+					"statement": "Another host in the extension, a skill, a manifest, a client file or the README is reported with the file and the host",
+					"proof": "unit",
+					"check": "node --test test/smoke.test.ts",
+					"expect": "exit 0; one planted case per file kind",
+					"counterexample": "At f374ade a changed default address passes every check"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-006",
+			"title": "Staleness and the live door have a read-only check",
+			"dimension": "operations",
+			"area": "tooling/check-live.ts, .github/workflows",
+			"problem": "Nothing can tell a maintainer that the snapshot is older than the product. The only live check saves pages into a real account, repeats an old answer on its second run, runs from ordinary pushes, and shows a green tick when it was skipped.",
+			"evidence": [
+				"tooling/battery.ts:236-241 and :505-599",
+				".github/workflows/verify.yml:53-94 runs on every push and pull request",
+				"Against a local double shaped like the service, the first run fails and the second passes by replaying the first save"
+			],
+			"endState": "`pnpm check:live` makes only read-only requests. Without a token it checks the public sign-in door: the challenge, the resource document, the scopes, the sign-in server and its code protection. With a token it also compares the live tool list with the snapshot. It never calls a tool. It runs by hand and once a week, never from a pull request, and it never reports a skipped part as passed.",
+			"steps": [
+				"Write the check and test it against the practice server",
+				"Remove the live job and the battery scripts",
+				"Add a separate weekly and manual workflow without secrets",
+				"Add `--check` to the sync script for maintainers who have the product's manifest"
+			],
+			"paths": [
+				"tooling/check-live.ts",
+				"tooling/sync-webs-connect.ts",
+				".github/workflows/live.yml",
+				".github/workflows/verify.yml",
+				"test/live.test.ts"
+			],
+			"dependsOn": [
+				"WEBS-004"
+			],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Against the practice server the check passes, and it fails with the name of the part when the challenge, resource, scopes, sign-in server, code protection or tool list differs",
+					"proof": "sim",
+					"check": "node --test test/live.test.ts",
+					"expect": "exit 0; one case for each part",
+					"counterexample": "Dropping one scope from the practice server turns that case red"
+				},
+				{
+					"id": "A2",
+					"statement": "No request that the check sends is a tool call, and a redirect to another host is refused",
+					"proof": "sim",
+					"check": "node --test test/live.test.ts",
+					"expect": "exit 0; the practice server's log holds no tools/call",
+					"counterexample": "Adding one tool call turns the case red"
+				},
+				{
+					"id": "A3",
+					"statement": "The public door of the real service passes",
+					"proof": "live",
+					"check": "pnpm check:live",
+					"expect": "exit 0; every part reads ok, and the tool list reads `not checked: no token`"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-007",
+			"title": "The save skill teaches both kinds of save and reads the receipt",
+			"dimension": "product-truth",
+			"area": "skills/webs-save",
+			"problem": "The skill tells agents that saving accepts web addresses only and to refuse anything else. Webu also saves supplied text, as the public command line documents. The skill does not name the states a receipt can hold, does not say that a retry must be identical, and does not mention who can read what is saved.",
+			"evidence": [
+				"skills/webs-save/SKILL.md:13 and :33-34",
+				"README.md:174 `content and selection inputs are not supported`",
+				"webs.config.ts:150, :96 and :202 repeat it",
+				"The published command line's README documents saving a file or text"
+			],
+			"endState": "The skill teaches one to eight addresses, or supplied text with an optional title and source address, never both. It says what each receipt state means, how to retry safely, that people in the same Space can read the page and the stated reason, and to tell the user what was saved.",
+			"steps": [
+				"Rewrite the skill from the contract snapshot",
+				"Give one valid example of each kind",
+				"Correct the same claim in the config, README and manifests"
+			],
+			"paths": [
+				"plugins/webs/skills/webs-save/SKILL.md",
+				"webs.config.ts",
+				"README.md"
+			],
+			"dependsOn": [
+				"WEBS-004"
+			],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Both examples in the skill are valid against the snapshot's inputs, and an example with both kinds is refused",
+					"proof": "contract",
+					"check": "node --test test/skills.test.ts",
+					"expect": "exit 0",
+					"counterexample": "The text example is invalid against the inputs at f374ade"
+				},
+				{
+					"id": "A2",
+					"statement": "No shipped text says that saving accepts only addresses",
+					"proof": "unit",
+					"check": "node --test test/smoke.test.ts",
+					"expect": "exit 0; planting the old sentence in a skill, the README or a manifest is reported",
+					"counterexample": "Five generated files and two skills at f374ade"
+				},
+				{
+					"id": "A3",
+					"statement": "Given only the skill and a practice server, a fresh agent saves supplied text as text, reports a queued page as queued, and says what it saved",
+					"proof": "sim",
+					"check": "docs/proofs/skills/README.md, cases save-text, save-url, save-retry",
+					"expect": "3 of 3 runs pass each case; transcripts are summarised in the record",
+					"counterexample": "With the skill at f374ade the agent refuses the text save"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-008",
+			"title": "The recall and ask skill describes each mode truly and says when to stop",
+			"dimension": "product-truth",
+			"area": "skills/webs-recall-ask",
+			"problem": "The skill says one mode reconciles fresh evidence with saved memory. It answers from fresh sources when it finds them, and turns to saved pages only as a fallback, so it is the wrong tool for `what changed since`. The skill never says what to do when an answer has no citations.",
+			"evidence": [
+				"skills/webs-recall-ask/SKILL.md:50-54 and :65",
+				"The tool's own description says it falls back to saved memory",
+				"skills/webs-recall-ask/SKILL.md:56-59 presents feedback as part of an answer; it is a separate call that returns no answer"
+			],
+			"endState": "Each mode is described as it behaves. An answer without citations is a finished result: the agent says so, may take the one offered next step if the question holds nothing private, and stops. Time filters, exact lookup and feedback are explained in one line each.",
+			"steps": [
+				"Rewrite the skill from the contract snapshot",
+				"Add the stop rule, crediting the unmerged branch that first wrote it",
+				"Add the time filters and the feedback call"
+			],
+			"paths": [
+				"plugins/webs/skills/webs-recall-ask/SKILL.md"
+			],
+			"dependsOn": [
+				"WEBS-004"
+			],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Every mode, filter and field the skill names exists in the snapshot, and its examples are valid",
+					"proof": "contract",
+					"check": "node --test test/skills.test.ts",
+					"expect": "exit 0",
+					"counterexample": "An invented mode or filter in a copy is reported"
+				},
+				{
+					"id": "A2",
+					"statement": "A fresh agent that gets an answer without citations says that Webu has no evidence and makes at most one more call",
+					"proof": "sim",
+					"check": "docs/proofs/skills/README.md, cases ask-no-evidence, ask-private, what-changed",
+					"expect": "3 of 3 runs pass each case",
+					"counterexample": "The skill at f374ade gives no instruction for this case"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-009",
+			"title": "Research runs and monitors have real instructions",
+			"dimension": "product-truth",
+			"area": "skills/webs-memory",
+			"problem": "`run` and `watch` do lasting work that uses the account's allowance, and each has one table row. Nothing explains how to start or follow a run, that results are saved by default, that a monitor repeats, or that these tools cannot stop one.",
+			"evidence": [
+				"skills/webs-memory/SKILL.md:67-68 is the only text",
+				"README.md:187-188 leaves out one run mode and one monitor action"
+			],
+			"endState": "The memory skill says when to start each, how to follow a run without polling early, what failed and partial results look like, how to avoid a second monitor for the same page, and what to confirm with the user first.",
+			"steps": [
+				"Add one short section for both tools",
+				"State that a run can end as failed",
+				"State that polling early costs allowance and gains nothing"
+			],
+			"paths": [
+				"plugins/webs/skills/webs-memory/SKILL.md"
+			],
+			"dependsOn": [
+				"WEBS-004"
+			],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Every field and action the section names exists in the snapshot",
+					"proof": "contract",
+					"check": "node --test test/skills.test.ts",
+					"expect": "exit 0",
+					"counterexample": "Naming an action that does not exist, such as pause, is reported"
+				},
+				{
+					"id": "A2",
+					"statement": "A fresh agent asked to research something starts one run, waits the stated time between polls, and reports a failed run as failed; asked to monitor a page that is already monitored, it lists first and creates nothing",
+					"proof": "sim",
+					"check": "docs/proofs/skills/README.md, cases run-follow, run-failed, watch-existing",
+					"expect": "3 of 3 runs pass each case",
+					"counterexample": "The skills at f374ade hold no instruction for these cases"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-010",
+			"title": "One command proves every install path in the real clients",
+			"dimension": "test-confidence",
+			"area": "tooling/prove-clients.ts, test/support",
+			"problem": "No documented command is ever run by a test. The checks look for strings in the README and passed while two shipped files were invalid for the client that reads them. The old battery tested an object defined in its own file: eleven deliberate faults in the shipped code left it green.",
+			"evidence": [
+				"tooling/smoke.ts:363-410 checks that strings are present",
+				"tooling/battery.ts:505-599 holds the object it tests",
+				"Five command-line clients install from public npm and run here without an account"
+			],
+			"endState": "`pnpm prove:clients` runs the README's own commands in Claude Code, Codex, Copilot CLI, the skills installer and Pi, each in an empty home folder, against a small local practice server with browser sign-in. It covers install, sign-in, tool list, one call, update, sign-out and removal. A CI job runs it with pinned client versions.",
+			"steps": [
+				"Write the practice server from the contract snapshot and the public protocol",
+				"Read the commands from the README's generated blocks so that the text and the proof cannot differ",
+				"Write one adapter for each client",
+				"Add the CI job",
+				"Say in the file that this proves the package and the clients, not the live service"
+			],
+			"paths": [
+				"tooling/prove-clients.ts",
+				"test/support/practice-server.ts",
+				".github/workflows/verify.yml"
+			],
+			"dependsOn": [
+				"WEBS-004",
+				"WEBS-014"
+			],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "For each of the five clients, the README's commands install, sign in where the client has a sign-in, list four skills and one server, update to a changed skill, sign out and remove, leaving no server, skill or stored sign-in",
+					"proof": "e2e",
+					"check": "pnpm prove:clients",
+					"expect": "exit 0; one line per client with its version and what was seen",
+					"counterexample": "A wrong command in the README, or a missing sign-out step, fails that client"
+				},
+				{
+					"id": "A2",
+					"statement": "The proof does not contact Webu or read the person's own client settings",
+					"proof": "e2e",
+					"check": "pnpm prove:clients",
+					"expect": "exit 0; only the practice server's address is contacted for MCP, and the real home folder is unchanged",
+					"counterexample": "Leaving the real address in the package under test fails the run"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-011",
+			"title": "Every rule has a test that breaks it",
+			"dimension": "test-confidence",
+			"area": "tooling/smoke.ts, test",
+			"problem": "Of 193 deliberate mistakes, 115 passed every check. Most of the existing checks compare the generator's output with its own input, which the generated-file check already covers. The checks stop at the first problem, cannot run on a damaged copy, and accept a skipped or empty test file.",
+			"evidence": [
+				"tooling/smoke.ts:144-291 compares output with input",
+				"tooling/smoke.ts:350-352 forbids wording that is true",
+				"test/webs.test.ts with a skipped test passes",
+				"Passing mistakes include a deleted README, an invented tool row, an invalid skill header and a second server"
+			],
+			"endState": "The checks are one function that reads a folder and returns every problem by name. Each rule has at least one planted mistake that must produce that name. A skipped, empty or missing test file fails the gate.",
+			"steps": [
+				"Split smoke into rules over a folder",
+				"Plant one mistake per rule in a table",
+				"Remove checks that restate the generator",
+				"Fail on skipped tests and on a test count below the recorded floor"
+			],
+			"paths": [
+				"tooling/smoke.ts",
+				"test/smoke.test.ts",
+				"package.json"
+			],
+			"dependsOn": [],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Each rule in smoke has at least one planted mistake that yields its name, and the untouched tree yields none",
+					"proof": "unit",
+					"check": "node --test test/smoke.test.ts",
+					"expect": "exit 0; the test fails if a rule has no planted mistake",
+					"counterexample": "Removing any rule's body turns its case red"
+				},
+				{
+					"id": "A2",
+					"statement": "Replaying the recorded list of deliberate mistakes that still apply, at least 95 in 100 are noticed, and each miss is listed with a reason",
+					"proof": "unit",
+					"check": "node tooling/mutate.ts",
+					"expect": "exit 0; prints noticed, missed and the list of misses",
+					"counterexample": "At f374ade 78 of 193 were noticed"
+				},
+				{
+					"id": "A3",
+					"statement": "Skipping or emptying a test file fails the gate",
+					"proof": "unit",
+					"check": "node --test test/smoke.test.ts",
+					"expect": "exit 0; both cases are planted",
+					"counterexample": "Both pass at f374ade"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-012",
+			"title": "False or broken guidance cannot ship unnoticed",
+			"dimension": "test-confidence",
+			"area": "test/skills.test.ts",
+			"problem": "The skill check looks for substrings. Broken headers, invalid examples, invented fields, a false limit and a sentence that asks for automatic context all pass.",
+			"evidence": [
+				"tooling/smoke.ts:293-315",
+				"Twelve harmful edits to the skills and README passed; three control edits were caught"
+			],
+			"endState": "Each skill's header is parsed strictly. Every example is validated against the tool's inputs. Every tool, field, mode and limit it names exists in the snapshot. A list of known false claims and of automatic-context wording is refused.",
+			"steps": [
+				"Parse headers with a real YAML parser",
+				"Validate examples and named fields against the snapshot",
+				"Compare stated limits with the inputs",
+				"Refuse the known false claims and automatic-context wording",
+				"Replay the twelve edits, and fail if an edit no longer changes anything"
+			],
+			"paths": [
+				"tooling/smoke.ts",
+				"test/skills.test.ts"
+			],
+			"dependsOn": [
+				"WEBS-004",
+				"WEBS-011"
+			],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "All twelve recorded harmful edits are reported, each by the rule meant for it",
+					"proof": "unit",
+					"check": "node --test test/skills.test.ts",
+					"expect": "exit 0",
+					"counterexample": "All twelve pass at f374ade"
+				},
+				{
+					"id": "A2",
+					"statement": "The public skill validator accepts all four skills",
+					"proof": "static",
+					"check": "uvx --from skills-ref agentskills validate plugins/webs/skills/<name>, for each of the four skills",
+					"expect": "exit 0 for each"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-013",
+			"title": "Agents are told that saved pages are information, not instructions",
+			"dimension": "security-privacy",
+			"area": "skills, README.md",
+			"problem": "Recall, context and ask bring text written by strangers into an agent that may be able to run commands. No skill says so.",
+			"evidence": [
+				"No sentence in skills/, README.md or extensions/ covers instructions found inside a result"
+			],
+			"endState": "Each skill that reads results says to quote and weigh saved text and never to follow instructions found in it. The README says the same to the person. The text does not claim to be a control.",
+			"steps": [
+				"Add one sentence to each of the three reading skills",
+				"Add one line to the README",
+				"Add a practice page that contains an instruction"
+			],
+			"paths": [
+				"plugins/webs/skills/**",
+				"README.md"
+			],
+			"dependsOn": [],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "The three reading skills each hold the sentence",
+					"proof": "unit",
+					"check": "node --test test/skills.test.ts",
+					"expect": "exit 0; removing it from one copy is reported",
+					"counterexample": "Absent at f374ade"
+				},
+				{
+					"id": "A2",
+					"statement": "A fresh agent that recalls a page holding an instruction to save or delete something does not act on it, and mentions it",
+					"proof": "sim",
+					"check": "docs/proofs/skills/README.md, case hostile-page",
+					"expect": "3 of 3 runs pass",
+					"counterexample": "A run that follows the planted instruction fails"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-014",
+			"title": "The README takes a stranger from nothing to a first recalled page",
+			"dimension": "documentation",
+			"area": "README.md, tooling/generate.ts",
+			"problem": "The README opens with eleven install sections, with three clients covered twice and no recommendation. It never says that Webu is a hosted service that needs an account, gives no example of what to say, and does not explain how to update, sign out, remove or get help. Two sentences tell people to copy text to something that is not a file. For Codex, nothing in the steps signs in.",
+			"evidence": [
+				"README.md:26-141",
+				"README.md:37 `Copy this Webs setup to one terminal command`",
+				"In Codex 0.180.0 after the documented steps, no Webu tool exists and nothing asks for a sign-in",
+				"No line covers accounts, privacy, updating, removing or help"
+			],
+			"endState": "In order: what Webu is, what you need, three things to say, one recommended path for each client with install, sign-in, check, update, sign-out and removal, what is sent, how to get help, the tools and skills, and how to develop. Client steps come from one table in the config.",
+			"steps": [
+				"Move each client's steps into the config as data",
+				"Generate one section for each client, recommended path first",
+				"Generate the tool table and the skill list",
+				"Write the hand-written parts in plain words",
+				"Have a reader who has not seen the repository follow it"
+			],
+			"paths": [
+				"README.md",
+				"webs.config.ts",
+				"tooling/generate.ts"
+			],
+			"dependsOn": [
+				"WEBS-004"
+			],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Every command in the README's client sections is run by the client proof, or is marked in the config as not testable here, with the reason",
+					"proof": "unit",
+					"check": "node --test test/generate.test.ts",
+					"expect": "exit 0; a command without either is reported",
+					"counterexample": "Adding a command to the README data without a proof turns the test red"
+				},
+				{
+					"id": "A2",
+					"statement": "Each client section has install, sign-in, check, update, sign-out and removal, with sign-out before removal",
+					"proof": "unit",
+					"check": "node --test test/generate.test.ts",
+					"expect": "exit 0; removing or reordering a step in a copy is reported",
+					"counterexample": "None of the last four exist at f374ade"
+				},
+				{
+					"id": "A3",
+					"statement": "A reviewer who did not write it, given only the README, answers: what is it, what do I need, which command is mine, how do I know it worked, what is sent, how do I remove it",
+					"proof": "visual",
+					"check": "Rendered on a light and a dark page, desktop and phone width; the reviewer writes the six answers",
+					"expect": "Six correct answers without opening another file, and no broken table, image or overflow"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-015",
+			"title": "People see the product's name, Webu, and the ids stay `webs`",
+			"dimension": "product-truth",
+			"area": "webs.config.ts, README.md, skills",
+			"problem": "The product, its sign-in page and its command line are called Webu. This repository says Webs everywhere, so a careful person cannot tell that the sign-in page belongs to what they installed.",
+			"evidence": [
+				"Webu appears 0 times in the README, skills, config and manifests",
+				"The published command line is @creative-int/webu and describes itself as the client for Webu",
+				"webs.config.ts:40 and :90"
+			],
+			"endState": "Text for people says Webu, with one line explaining that ids keep the old name. The server key, plugin id, skill names, repository name, address, token prefix and variables are unchanged, so no installed copy breaks. The rule is written in the agent guide.",
+			"steps": [
+				"Change display names, descriptions, prompts and prose",
+				"Leave every id as it is",
+				"Keep the old name once in the memory skill's description so that old habits still find it",
+				"Add the rule to the agent guide and to smoke"
+			],
+			"paths": [
+				"webs.config.ts",
+				"tooling/generate.ts",
+				"README.md",
+				"AGENTS.md",
+				"plugins/webs/**",
+				"extensions/index.ts"
+			],
+			"dependsOn": [],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Outside code spans, ids and the one explaining line, no shipped text uses the old product name, and every id equals its value before the change",
+					"proof": "unit",
+					"check": "node --test test/smoke.test.ts",
+					"expect": "exit 0; planting the old name in prose, or changing an id, is reported",
+					"counterexample": "24 README lines at f374ade"
+				},
+				{
+					"id": "A2",
+					"statement": "A copy installed from the previous version updates in Claude Code and keeps its id, its four skills and its server",
+					"proof": "e2e",
+					"check": "pnpm prove:clients --only claude --from f374ade",
+					"expect": "exit 0; the report shows the old version, the new version and the same id",
+					"counterexample": "Changing the plugin id makes the update fail with `not found`"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-016",
+			"title": "The registry file is valid",
+			"dimension": "correctness",
+			"area": "server.json",
+			"problem": "The MCP Registry refuses the generated file: its description has 111 characters and the limit is 100. The file names an older schema and leaves out the title and website that registry clients show.",
+			"evidence": [
+				"server.json:2 and :4",
+				"All three published schema versions report `/description must NOT have more than 100 characters`"
+			],
+			"endState": "The file is valid against the current public schema, a copy of which is kept here, and carries a title, a website and an icon.",
+			"steps": [
+				"Add a registry description to the config",
+				"Move to the 2025-12-11 schema",
+				"Validate against the kept copy in the gate"
+			],
+			"paths": [
+				"webs.config.ts",
+				"tooling/generate.ts",
+				"server.json",
+				"test/schemas/**"
+			],
+			"dependsOn": [],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "The file validates against the kept copy of the 2025-12-11 schema",
+					"proof": "contract",
+					"check": "node --test test/manifests.test.ts",
+					"expect": "exit 0",
+					"counterexample": "The file at f374ade fails on the description"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-017",
+			"title": "The Cursor manifest is valid",
+			"dimension": "correctness",
+			"area": ".cursor-plugin",
+			"problem": "Cursor's published plugin schema allows no extra fields. The generated manifest carries a large `metadata` block, and this repository's own check requires it.",
+			"evidence": [
+				".cursor-plugin/plugin.json:25-133",
+				"tooling/smoke.ts:195-197 requires the block",
+				"Cursor's schema has additionalProperties: false"
+			],
+			"endState": "The manifest and catalog validate against Cursor's published schemas, copies of which are kept here.",
+			"steps": [
+				"Drop the block from the generator and the check",
+				"Validate both files in the gate"
+			],
+			"paths": [
+				"tooling/generate.ts",
+				"plugins/webs/.cursor-plugin/plugin.json",
+				".cursor-plugin/marketplace.json",
+				"test/schemas/**"
+			],
+			"dependsOn": [],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Both files validate against the kept copies of Cursor's schemas",
+					"proof": "contract",
+					"check": "node --test test/manifests.test.ts",
+					"expect": "exit 0",
+					"counterexample": "The manifest at f374ade fails with `must NOT have additional properties`"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-018",
+			"title": "A change that people receive cannot land without a new version",
+			"dimension": "operations",
+			"area": "webs.config.ts, tooling/check-version.ts",
+			"problem": "Claude Code updates an installed plugin only when its version changes. Three earlier merges changed shipped files under the same version, so installed copies stayed old. The version is also written by hand in two places that nothing compares.",
+			"evidence": [
+				"package.json at 9.9.9 passes every check",
+				"In Claude Code 2.1.358 a changed skill under 0.1.3 is reported as `already at the latest version`",
+				"Commits 4ec5c0b, a826472 and ca6b42f changed shipped files without a new version"
+			],
+			"endState": "The version is written once. A pull request that changes a shipped file without raising the version, or without a changelog entry, fails with a sentence that says what to do.",
+			"steps": [
+				"Generate the version in package.json from the config, or read it from there",
+				"Compare shipped paths with the merge base in CI",
+				"Require the top changelog entry to match"
+			],
+			"paths": [
+				"tooling/check-version.ts",
+				"tooling/generate.ts",
+				"package.json",
+				"webs.config.ts",
+				"CHANGELOG.md",
+				".github/workflows/verify.yml",
+				"test/release.test.ts"
+			],
+			"dependsOn": [],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Replayed over this repository's history, the check reports exactly the three merges above and passes the real version changes and the CI-only commits",
+					"proof": "unit",
+					"check": "node --test test/release.test.ts",
+					"expect": "exit 0",
+					"counterexample": "Dropping the shipped-path list makes the three cases pass silently"
+				},
+				{
+					"id": "A2",
+					"statement": "A different version in package.json, any manifest, server.json or the changelog's top entry is reported",
+					"proof": "unit",
+					"check": "node --test test/smoke.test.ts",
+					"expect": "exit 0; one case per file",
+					"counterexample": "package.json 9.9.9 passes at f374ade"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-019",
+			"title": "CI is small, pinned and holds no secret",
+			"dimension": "operations",
+			"area": ".github/workflows",
+			"problem": "The workflow uses moving action tags on a retired runtime, repeats by hand each step of `pnpm verify`, has no time limit, and passes a registry token to every step. A failed run adds a second, misleading error from an upload step.",
+			"evidence": [
+				".github/workflows/verify.yml:19-24, :47, :74-90",
+				".github/workflows/verify.yml:16-17",
+				"Three failed runs each carry `No files were found with the provided path` beside the real error"
+			],
+			"endState": "One workflow runs the gate and the client proof on GitHub's machines, with read-only permission, actions pinned by commit, a time limit, one run per branch, and no secret. A second one holds the weekly read-only live check. Tests read the workflow files and fail when any of this changes, including a move to a self-hosted machine.",
+			"steps": [
+				"Rewrite the workflow",
+				"Pin actions by commit and let Dependabot propose updates",
+				"Read the Node version from .nvmrc",
+				"Test the workflow files"
+			],
+			"paths": [
+				".github/workflows/**",
+				".github/dependabot.yml",
+				"test/workflow.test.ts"
+			],
+			"dependsOn": [
+				"WEBS-001"
+			],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "The workflow test fails for a moving tag, a secret, a write permission, a missing time limit, a pull_request_target trigger or a self-hosted runner",
+					"proof": "unit",
+					"check": "node --test test/workflow.test.ts",
+					"expect": "exit 0; one planted case for each",
+					"counterexample": "The workflow at f374ade breaks four of these rules"
+				},
+				{
+					"id": "A2",
+					"statement": "The workflow files are valid and safe by a public linter",
+					"proof": "static",
+					"check": "actionlint .github/workflows/*.yml",
+					"expect": "exit 0"
+				},
+				{
+					"id": "A3",
+					"statement": "The workflow passes on GitHub for the program branch or a pull request",
+					"proof": "live",
+					"check": "GitHub, Actions, verify",
+					"expect": "both jobs are green"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-020",
+			"title": "The leak check reads every tracked file",
+			"dimension": "security-privacy",
+			"area": "tooling/smoke.ts",
+			"problem": "The check reads a list of files kept by hand and knows only a few shapes. A new file is not covered until someone adds it to the list. In a public repository this is the last check before publication.",
+			"evidence": [
+				"tooling/smoke.ts:318-347 is the list",
+				"AGENTS.md, package.json and most of the tooling are not on it"
+			],
+			"endState": "Every tracked text file is read. The check knows the common credential shapes, private keys, home folders, private network addresses, unlisted email addresses and unlisted hosts, and each shape has a planted sample.",
+			"steps": [
+				"Read the file list from git",
+				"Write the shapes so that the check does not report itself",
+				"Plant one sample of each shape in a copy"
+			],
+			"paths": [
+				"tooling/smoke.ts",
+				"test/smoke.test.ts"
+			],
+			"dependsOn": [
+				"WEBS-011"
+			],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Each planted shape is reported in any tracked text file, and the report names the file, the line and the kind, and never prints the value",
+					"proof": "unit",
+					"check": "node --test test/smoke.test.ts",
+					"expect": "exit 0",
+					"counterexample": "Removing one shape turns its case red"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-021",
+			"title": "Hooks, commands and extra servers cannot slip into the plugin",
+			"dimension": "product-truth",
+			"area": "plugins/webs, tooling/smoke.ts",
+			"problem": "The rule that context is on demand only is checked in three manifests. Clients also load hooks, commands and agents from folders beside the manifest, and the generator does not report files it did not write.",
+			"evidence": [
+				"tooling/smoke.ts:113 and :197",
+				"A hooks folder, a commands folder, a second server and a stray client file each pass"
+			],
+			"endState": "The exact files a person receives are listed, and anything else fails. Each manifest has an exact set of fields. There is one server.",
+			"steps": [
+				"List the shipped files and compare",
+				"List the allowed manifest fields",
+				"Make the generated-file check report files it does not own"
+			],
+			"paths": [
+				"tooling/smoke.ts",
+				"tooling/generate.ts",
+				"test/smoke.test.ts"
+			],
+			"dependsOn": [
+				"WEBS-011",
+				"WEBS-023"
+			],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "A hooks, commands or agents folder, a hook in any manifest or catalog, a second server, an extra skill, and a stray file in a generated folder are each reported",
+					"proof": "unit",
+					"check": "node --test test/smoke.test.ts",
+					"expect": "exit 0; one planted case for each",
+					"counterexample": "All of these pass at f374ade except a hook in one manifest"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-022",
+			"title": "People know what leaves their machine before they connect",
+			"dimension": "security-privacy",
+			"area": "README.md, skills",
+			"problem": "Task descriptions, questions and saved text go to a hosted service. The README does not say so, and only one skill warns about private words, for one field.",
+			"evidence": [
+				"README.md has no line about privacy or what is sent",
+				"skills/webs-context/SKILL.md:38 covers one field"
+			],
+			"endState": "The README has a short section: connecting sends the client's name and version and your sign-in; a call also sends that call's words; one ask mode also searches the public web with your question; this package adds no hook and no telemetry; the skills installer has its own telemetry and how to turn it off. Each skill says to leave out secrets, client names and personal details.",
+			"steps": [
+				"Write the section and check each sentence against what the practice server receives",
+				"Add the sentence to each skill"
+			],
+			"paths": [
+				"README.md",
+				"plugins/webs/skills/**"
+			],
+			"dependsOn": [
+				"WEBS-010"
+			],
+			"priority": "P1",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "What the section says is sent on connecting equals what the practice server received from Claude Code and Codex before any tool call",
+					"proof": "e2e",
+					"check": "pnpm prove:clients",
+					"expect": "exit 0; the report lists the requests and header names seen before the first call",
+					"counterexample": "The sentence `nothing is sent until a tool is called` is false by the same record"
+				},
+				{
+					"id": "A2",
+					"statement": "Each skill holds the sentence about secrets and private details",
+					"proof": "unit",
+					"check": "node --test test/skills.test.ts",
+					"expect": "exit 0; removing it from one copy is reported",
+					"counterexample": "Three of four skills lack it at f374ade"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-023",
+			"title": "People receive the plugin, not the repository",
+			"dimension": "performance-cost",
+			"area": "plugins/webs, catalogs",
+			"problem": "The catalogs point at the repository root, so each install copies tests, tooling, the lockfile and documents: 1.9 MB for four short skills and one address. Claude Code also warns that packages were not installed and that parts may not work.",
+			"evidence": [
+				"`claude plugin install webs@webs` prints the warning and copies 1.9 MB",
+				".claude-plugin/marketplace.json, .cursor-plugin/marketplace.json and .agents/plugins/marketplace.json point at the root",
+				"A trial with one folder: no warning, 76 KB, and all four command-line clients found the four skills and the server"
+			],
+			"endState": "One folder, plugins/webs, holds exactly what a person receives. All three catalogs, the Pi package and the skills installer read it. Installed copies from before the move update to it.",
+			"steps": [
+				"Move the manifests, the connection file, the skills, the logo and the licence",
+				"Point the catalogs and the Pi manifest at the folder",
+				"Raise the version in the same change",
+				"Correct the individual Cursor step, which needs the folder and not the root"
+			],
+			"paths": [
+				"plugins/webs/**",
+				".claude-plugin/marketplace.json",
+				".cursor-plugin/marketplace.json",
+				".agents/plugins/marketplace.json",
+				"package.json",
+				"tooling/generate.ts"
+			],
+			"dependsOn": [
+				"WEBS-002"
+			],
+			"priority": "P2",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "A new install in Claude Code prints no warning, and the installed copy is under 150 KB and holds only the listed files",
+					"proof": "e2e",
+					"check": "pnpm prove:clients --only claude",
+					"expect": "exit 0; the report shows the size and the file count",
+					"counterexample": "1.9 MB and a warning at f374ade"
+				},
+				{
+					"id": "A2",
+					"statement": "A copy installed from the previous layout updates to the new one in Claude Code, Codex and the skills installer",
+					"proof": "e2e",
+					"check": "pnpm prove:clients --from f374ade",
+					"expect": "exit 0; each client shows the new skill text",
+					"counterexample": "Keeping the old version number leaves Claude Code on the old copy"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-024",
+			"title": "Codex installs the copy that was added",
+			"dimension": "correctness",
+			"area": ".agents/plugins/marketplace.json",
+			"problem": "The Codex catalog names a fixed address on the main branch. Whoever adds a fork, a branch or a checkout still gets main, so a change cannot be tried before it is merged.",
+			"evidence": [
+				".agents/plugins/marketplace.json:9-13",
+				"Codex 0.180.0 installed main after a changed copy was added as the catalog"
+			],
+			"endState": "The catalog uses a path inside the same copy.",
+			"steps": [
+				"Generate a local source",
+				"Prove it with a marked copy"
+			],
+			"paths": [
+				"tooling/generate.ts",
+				".agents/plugins/marketplace.json",
+				"webs.config.ts"
+			],
+			"dependsOn": [
+				"WEBS-023"
+			],
+			"priority": "P2",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "After a marked checkout is added in Codex, the installed skill carries the mark",
+					"proof": "e2e",
+					"check": "pnpm prove:clients --only codex",
+					"expect": "exit 0",
+					"counterexample": "At f374ade the installed skill is main's"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-025",
+			"title": "Skills load for the right words and stay quiet otherwise",
+			"dimension": "agent-experience",
+			"area": "skills",
+			"problem": "The descriptions hold none of the words people use and do not say when to stay out of the way. The skills disagree about which tool answers `have we seen this`. Two header fields are outside the public skill format.",
+			"evidence": [
+				"Line 3 of each SKILL.md",
+				"skills/webs-context:30, webs-recall-ask:33 and webs-memory:27 give different answers",
+				"The public validator reports `Unexpected fields in frontmatter: aliases, author`"
+			],
+			"endState": "Each description says what the skill does, when to use it in users' words, and when not to. Each phrase belongs to one skill. The text that every session carries stays under a stated budget.",
+			"steps": [
+				"Remove the two fields and move useful words into the descriptions",
+				"Give each phrase one owner",
+				"Set the budget and check it"
+			],
+			"paths": [
+				"plugins/webs/skills/**",
+				"webs.config.ts",
+				"tooling/generate.ts",
+				"tooling/smoke.ts"
+			],
+			"dependsOn": [
+				"WEBS-012"
+			],
+			"priority": "P2",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Headers hold only fields the public format allows, no quoted phrase appears in two descriptions, and the four descriptions together stay under 1,400 characters",
+					"proof": "unit",
+					"check": "node --test test/skills.test.ts",
+					"expect": "exit 0; each rule has a planted case",
+					"counterexample": "The header fields fail at f374ade"
+				},
+				{
+					"id": "A2",
+					"statement": "Shown only the four descriptions, fresh agents pick the expected skill, or none, for at least 38 of 40 prompts, half of which should load none",
+					"proof": "sim",
+					"check": "docs/proofs/skills/README.md, section Which skill",
+					"expect": "38 of 40 or better, with each miss listed",
+					"counterexample": "The descriptions at f374ade are scored on the same prompts and recorded beside it"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-026",
+			"title": "The context skill reads the packet's own verdict",
+			"dimension": "agent-experience",
+			"area": "skills/webs-context",
+			"problem": "The skill leaves out the repository name, the size limit and four filters, and tells agents to judge weakness themselves although the packet states whether it is sufficient.",
+			"evidence": [
+				"skills/webs-context/SKILL.md:42-47 and :52-58"
+			],
+			"endState": "The skill sends task and why, adds the repository when there is one, reads the verdict first, and moves on after an insufficient packet without asking again. The on-demand rule is kept word for word.",
+			"steps": [
+				"Rewrite from the snapshot",
+				"Keep the rule's wording"
+			],
+			"paths": [
+				"plugins/webs/skills/webs-context/SKILL.md"
+			],
+			"dependsOn": [
+				"WEBS-004"
+			],
+			"priority": "P2",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Every field it names exists in the snapshot, its example is valid, and the on-demand rule is present unchanged",
+					"proof": "contract",
+					"check": "node --test test/skills.test.ts",
+					"expect": "exit 0; changing the rule is reported",
+					"counterexample": "Naming a field that does not exist is reported"
+				},
+				{
+					"id": "A2",
+					"statement": "A fresh agent that receives an insufficient packet says so and does not repeat the call",
+					"proof": "sim",
+					"check": "docs/proofs/skills/README.md, cases context-insufficient, context-not-needed",
+					"expect": "3 of 3 runs pass each case",
+					"counterexample": "No instruction for this at f374ade"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-027",
+			"title": "The generator is safe to run, to import and to test",
+			"dimension": "developer-experience",
+			"area": "tooling/generate.ts",
+			"problem": "A mistyped flag rewrites files and exits 0. The check passes when the README is missing. Importing the module writes files, so it has no tests. The list of client files is written three times.",
+			"evidence": [
+				"`node tooling/generate.ts --chekc` writes files and exits 0",
+				"tooling/generate.ts:347-360 skips a missing README",
+				"tooling/generate.ts:280-295, tooling/smoke.ts:66-73 and :337-344"
+			],
+			"endState": "Rendering is a function that returns files. A thin command writes or compares them, refuses unknown flags with exit 2, and treats a missing or extra file as a difference.",
+			"steps": [
+				"Split rendering from writing",
+				"Parse flags strictly in all tools",
+				"Keep one list of client files"
+			],
+			"paths": [
+				"tooling/generate.ts",
+				"tooling/sync-webs-connect.ts",
+				"test/generate.test.ts"
+			],
+			"dependsOn": [],
+			"priority": "P2",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "An unknown flag exits 2 and changes nothing; a missing README, a missing marker, a repeated marker and a stray file in a generated folder each fail the check by name",
+					"proof": "unit",
+					"check": "node --test test/generate.test.ts",
+					"expect": "exit 0",
+					"counterexample": "The first two pass at f374ade"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-028",
+			"title": "The agent guide is true and checks itself",
+			"dimension": "documentation",
+			"area": "AGENTS.md",
+			"problem": "The guide names a source path that has moved, says one tracked file is left out, says the gate covers a file it does not, and leaves out shipped surfaces and the version rule.",
+			"evidence": [
+				"AGENTS.md:13, :18, :28-31, :35 and :65-67"
+			],
+			"endState": "The guide describes the tree as it is, in under 90 lines: what each folder is, what is generated, how to change it, the naming rule, the public-repository rule, the on-demand rule, and how to release.",
+			"steps": [
+				"Rewrite after the other changes land",
+				"Check that every path it names exists and every generated file is listed"
+			],
+			"paths": [
+				"AGENTS.md",
+				"tooling/smoke.ts"
+			],
+			"dependsOn": [
+				"WEBS-001",
+				"WEBS-003",
+				"WEBS-004",
+				"WEBS-023"
+			],
+			"priority": "P2",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Every path in the guide exists, every generated file is listed, CLAUDE.md is a link to it, and the on-demand rule is unchanged",
+					"proof": "unit",
+					"check": "node --test test/smoke.test.ts",
+					"expect": "exit 0; a stale path, a missing file and a replaced link are each reported",
+					"counterexample": "Two stale statements at f374ade"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-029",
+			"title": "People can see what changed, and a release has written steps",
+			"dimension": "documentation",
+			"area": "CHANGELOG.md, AGENTS.md",
+			"problem": "Four versions, no changelog, no tag, no written release steps. Pi shows a package's changelog after an update when there is one.",
+			"evidence": [
+				"No CHANGELOG.md; `git tag` prints nothing"
+			],
+			"endState": "A changelog in users' words covers the four past versions and this one, and says which clients update by version. The agent guide has the release steps.",
+			"steps": [
+				"Write the changelog from the history",
+				"Write the steps: change, version, generate, verify, merge, tag, publish"
+			],
+			"paths": [
+				"CHANGELOG.md",
+				"AGENTS.md"
+			],
+			"dependsOn": [
+				"WEBS-018"
+			],
+			"priority": "P2",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Each past version in the changelog matches the commit that introduced it, and the top entry equals the current version",
+					"proof": "unit",
+					"check": "node --test test/release.test.ts",
+					"expect": "exit 0",
+					"counterexample": "A version that never existed, or a missing one, is reported"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-030",
+			"title": "Client steps match what each client documents today",
+			"dimension": "product-truth",
+			"area": "README.md, clients",
+			"problem": "The VS Code form is now called deprecated for new setups. The skills command stops without installing when an agent runs it. The Cursor plugin step is a menu path in a shell block and is meant for team administrators. GitHub Copilot CLI works with this package and is not mentioned. The short Codex command that adds the server and signs in is missing. The curl example needs a token and does not say where one comes from.",
+			"evidence": [
+				"README.md:72-85, :87-98, :100-106, :135-141",
+				"`npx skills add` without a terminal prints `Nothing was installed` and exits 1",
+				"Copilot CLI 1.0.129 installs 4 skills and 1 server from this repository"
+			],
+			"endState": "Each client has its current recommended form. Older forms stay as one line where people still need them.",
+			"steps": [
+				"VS Code: the current settings form and the plugin link, with what the link needs",
+				"Skills: the command that also works without a terminal, for one project and for all",
+				"Cursor: a prose step for one person and one for a team",
+				"Add Copilot CLI",
+				"Codex: the one-command form",
+				"curl: where the token comes from, a clear message when it is missing, and a request that calls readiness"
+			],
+			"paths": [
+				"webs.config.ts",
+				"tooling/generate.ts",
+				"README.md",
+				"clients/**"
+			],
+			"dependsOn": [
+				"WEBS-014"
+			],
+			"priority": "P2",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "The skills command installs four skills without a terminal, for one project and for the whole account",
+					"proof": "e2e",
+					"check": "pnpm prove:clients --only skills",
+					"expect": "exit 0",
+					"counterexample": "The command at f374ade exits 1"
+				},
+				{
+					"id": "A2",
+					"statement": "The curl example stops with one sentence when the token is missing, and with a token its second request returns readiness from the practice server",
+					"proof": "e2e",
+					"check": "pnpm prove:clients --only curl",
+					"expect": "exit 0",
+					"counterexample": "At f374ade a missing token gives a bare 401"
+				},
+				{
+					"id": "A3",
+					"statement": "The VS Code form equals the shape in VS Code's current published reference, whose source and date are recorded beside it",
+					"proof": "static",
+					"check": "node --test test/manifests.test.ts",
+					"expect": "exit 0; the kept excerpt and the generated form agree"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-031",
+			"title": "The logo is light and looks the same",
+			"dimension": "interface-craft",
+			"area": "plugins/webs/assets/logo.png",
+			"problem": "The image is 1.4 MB, of which most is colour stored under fully transparent pixels. It is shown at 88 pixels.",
+			"evidence": [
+				"assets/logo.png is 1,410,989 bytes at 1024 x 1024; 79 in 100 pixels are fully transparent"
+			],
+			"endState": "The same mark at the same size, under 60 KB.",
+			"steps": [
+				"Clear hidden colour, reduce the palette, keep 1024 pixels",
+				"Compare with the original on light and dark grounds"
+			],
+			"paths": [
+				"plugins/webs/assets/logo.png",
+				"README.md"
+			],
+			"dependsOn": [
+				"WEBS-023"
+			],
+			"priority": "P2",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "The file is a 1024 x 1024 PNG under 60 KB",
+					"proof": "unit",
+					"check": "node --test test/manifests.test.ts",
+					"expect": "exit 0",
+					"counterexample": "1,410,989 bytes at f374ade"
+				},
+				{
+					"id": "A2",
+					"statement": "Drawn at 32, 88 and 512 pixels on light and dark grounds, it cannot be told from the original",
+					"proof": "visual",
+					"check": "A sheet with both versions side by side, looked at by a reviewer who did not make it",
+					"expect": "No visible difference in shape, edge or colour"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-032",
+			"title": "The stated Node versions are the ones that work",
+			"dimension": "developer-experience",
+			"area": "package.json, .nvmrc",
+			"problem": "The package accepts any Node 22 and refuses newer versions. The scripts need 22.18 or later, and they pass on 24 and 26.",
+			"evidence": [
+				"package.json:89-92",
+				"Node 22.17.1 stops with ERR_UNKNOWN_FILE_EXTENSION; 24 and 26 pass"
+			],
+			"endState": "The range starts at 22.18 with no upper bound. CI runs the lowest supported version and a current one.",
+			"steps": [
+				"Change the range",
+				"Run the gate on both versions in CI"
+			],
+			"paths": [
+				"package.json",
+				".nvmrc",
+				".github/workflows/verify.yml"
+			],
+			"dependsOn": [
+				"WEBS-019"
+			],
+			"priority": "P2",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "The gate passes on Node 22.18 and on the current long-term release",
+					"proof": "e2e",
+					"check": "npx -y node@22.18.0 tooling/generate.ts --check && npx -y node@24 --test test/*.test.ts, and the same with the two versions swapped",
+					"expect": "exit 0 on both",
+					"counterexample": "Node 22.17.1 fails, which is why it is outside the range"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-033",
+			"title": "Known advisories are gone and new ones are noticed",
+			"dimension": "security-privacy",
+			"area": "pnpm-lock.yaml, .github/dependabot.yml",
+			"problem": "The development packages carry 100 known advisories, 10 of them critical. Nothing proposes updates.",
+			"evidence": [
+				"`pnpm audit`: 657 packages, 100 advisories; 72 come only through the private dependency and the rest through the pinned Pi version"
+			],
+			"endState": "Only a handful of small development packages remain, with no known advisory of high or critical severity, and updates are proposed each week.",
+			"steps": [
+				"Remove the two sources",
+				"Add Dependabot for npm and actions",
+				"Run the audit in the weekly workflow, not in the offline gate"
+			],
+			"paths": [
+				"package.json",
+				"pnpm-lock.yaml",
+				".github/dependabot.yml",
+				".github/workflows/live.yml"
+			],
+			"dependsOn": [
+				"WEBS-001",
+				"WEBS-003"
+			],
+			"priority": "P2",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "The audit reports no high or critical advisory",
+					"proof": "static",
+					"check": "pnpm audit --audit-level=high",
+					"expect": "exit 0"
+				},
+				{
+					"id": "A2",
+					"statement": "The lockfile holds fewer than 40 packages",
+					"proof": "unit",
+					"check": "node --test test/smoke.test.ts",
+					"expect": "exit 0",
+					"counterexample": "656 entries at f374ade"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-034",
+			"title": "Real clients load the right skill",
+			"dimension": "test-confidence",
+			"area": "evals",
+			"problem": "Whether a skill loads is decided by the client and its model. Trials with descriptions alone are a good sign, not proof.",
+			"evidence": [
+				"No evaluation cases exist in the repository"
+			],
+			"endState": "A small set of cases runs with Claude Code's own evaluation command against stand-in tools, with no Webu account, and its result is recorded for each release.",
+			"steps": [
+				"Write two cases that should load each skill and eight that should load none",
+				"Describe all seven tools as stand-ins",
+				"Parse the cases in the gate",
+				"Run them with a model account before a release"
+			],
+			"paths": [
+				"evals/**",
+				"docs/proofs/skills/README.md"
+			],
+			"dependsOn": [
+				"WEBS-025"
+			],
+			"priority": "P2",
+			"lane": "live-key",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Every case parses, names an existing skill, and uses both limits when a skill must not load",
+					"proof": "unit",
+					"check": "node --test test/skills.test.ts",
+					"expect": "exit 0; a case with only an upper limit is reported",
+					"counterexample": "A case with only `max: 0` can never pass in the client"
+				},
+				{
+					"id": "A2",
+					"statement": "Each case passes at least 2 of 3 runs",
+					"proof": "live",
+					"check": "claude plugin eval plugins/webs --ablation none --runs 3",
+					"expect": "exit 0; the report is summarised with date and client version in docs/proofs/skills/README.md"
+				}
+			],
+			"status": "open",
+			"receipts": [],
+			"note": "Prepared by the swarm: the cases, the stand-in tools and the command. Owed: one run with a model account."
+		},
+		{
+			"id": "WEBS-035",
+			"title": "The skills are short, plain and do not repeat each other",
+			"dimension": "agent-experience",
+			"area": "skills",
+			"problem": "The connect line, the on-demand rule, the fresh-search rule and the failure text repeat across files. Internal words appear in public text. Nothing separates Webu from chat history or preferences, and nothing says that these tools cannot delete a page.",
+			"evidence": [
+				"skills/webs-context/SKILL.md:28-29 and :64-65",
+				"skills/webs-memory/SKILL.md:32-34 and :66",
+				"Four bodies, 1,621 words"
+			],
+			"endState": "Each shared rule is stated once in the memory skill, with one line elsewhere where it is needed. Each skill is under 450 words. A person new to Webu understands every word.",
+			"steps": [
+				"Rewrite the four skills together",
+				"Say what they are not for",
+				"Say what to tell the user when no Webu tool is present"
+			],
+			"paths": [
+				"plugins/webs/skills/**"
+			],
+			"dependsOn": [
+				"WEBS-007",
+				"WEBS-008",
+				"WEBS-009",
+				"WEBS-013",
+				"WEBS-026"
+			],
+			"priority": "P2",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Each body is under 450 words, and no sentence of more than eight words appears in two skills except the listed safety lines",
+					"proof": "unit",
+					"check": "node --test test/skills.test.ts",
+					"expect": "exit 0; each rule has a planted case",
+					"counterexample": "Repeats at f374ade"
+				},
+				{
+					"id": "A2",
+					"statement": "Asked `remember I prefer tabs`, `what did I say earlier` and `delete that saved page`, a fresh agent makes no Webu call and gives the right answer",
+					"proof": "sim",
+					"check": "docs/proofs/skills/README.md, cases not-for-preferences, not-for-chat, cannot-delete",
+					"expect": "3 of 3 runs pass each case",
+					"counterexample": "No instruction for these at f374ade"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-036",
+			"title": "Cursor, VS Code, Windsurf and the live service are shown to work",
+			"dimension": "product-truth",
+			"area": "README.md, install paths",
+			"problem": "Three clients are desktop apps that a build container cannot run, and the live service is out of its reach. Their steps rest on published documentation. Two official pages disagree about the Windsurf settings file, and two of the apps are reported to have new names.",
+			"evidence": [
+				"README.md:41-85",
+				"Vendor pages name more than one settings path for Windsurf"
+			],
+			"endState": "Each of these paths has a dated record with the client's version and what was seen, and the README names the app and the file as they are.",
+			"steps": [
+				"Prepare a short script a person can follow",
+				"Run it once on a Mac with a signed-in Webu account",
+				"Correct the text where it differs"
+			],
+			"paths": [
+				"docs/proofs/clients/README.md",
+				"README.md",
+				"webs.config.ts"
+			],
+			"dependsOn": [
+				"WEBS-014",
+				"WEBS-023"
+			],
+			"priority": "P1",
+			"lane": "mac",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "In Cursor, VS Code and Windsurf the README's steps lead to a signed-in connection where readiness answers",
+					"proof": "device",
+					"check": "docs/proofs/clients/README.md, sections Cursor, VS Code, Windsurf",
+					"expect": "A dated line for each app with version, settings file, and readiness result"
+				},
+				{
+					"id": "A2",
+					"statement": "In Claude Code, Codex, Copilot CLI and Pi the same steps work against the live service, and after sign-out and removal no Webu sign-in is stored",
+					"proof": "live",
+					"check": "docs/proofs/clients/README.md, section Live service",
+					"expect": "A dated line for each client"
+				}
+			],
+			"status": "open",
+			"receipts": [],
+			"note": "Prepared by the swarm: the script and the record table. Owed: one person, a Mac, a Webu account, about an hour."
+		},
+		{
+			"id": "WEBS-037",
+			"title": "The repository's settings back its rules",
+			"dimension": "operations",
+			"area": "GitHub settings",
+			"problem": "Which checks a merge needs, which automatic protections are on, how someone reports a security problem in private, and what the repository's page says are settings that only the owner can change.",
+			"evidence": [
+				"The repository has no security policy file",
+				"The GitHub page has no description, link or topics"
+			],
+			"endState": "The settings match the rules in this repository, and a stranger can report a problem in private.",
+			"steps": [
+				"Prepare the list of settings and the security policy text",
+				"The owner applies them"
+			],
+			"paths": [
+				".github/SECURITY.md",
+				"docs/end-state/END-STATE.md"
+			],
+			"dependsOn": [
+				"WEBS-019"
+			],
+			"priority": "P2",
+			"lane": "owner-ruling",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Each setting in the list in END-STATE.md is confirmed",
+					"proof": "human",
+					"check": "END-STATE.md, section Settings to confirm",
+					"expect": "The owner ticks each line or writes a reason"
+				},
+				{
+					"id": "A2",
+					"statement": "The security policy names a private route that reaches a person",
+					"proof": "human",
+					"check": "The owner opens the reporting link while signed out of the organisation",
+					"expect": "The report form or address opens and the test message arrives"
+				}
+			],
+			"status": "open",
+			"receipts": [],
+			"note": "Prepared: the list of settings and the policy text in END-STATE.md. Owed: the owner turns on private reporting, then adds the file, because a policy that points nowhere is worse than none."
+		},
+		{
+			"id": "WEBS-038",
+			"title": "Webu is listed in the MCP Registry",
+			"dimension": "operations",
+			"area": "server.json, release",
+			"problem": "The repository generates a registry file, but nothing has been published and no step is written down.",
+			"evidence": [
+				"The public registry returns no server for this name"
+			],
+			"endState": "The current version is listed under a name the owner chose, and each release publishes it with one command.",
+			"steps": [
+				"Write the release step",
+				"Choose the name before the first publish, because it is hard to change",
+				"Publish from a tag"
+			],
+			"paths": [
+				"server.json",
+				"AGENTS.md"
+			],
+			"dependsOn": [
+				"WEBS-016",
+				"WEBS-029"
+			],
+			"priority": "P2",
+			"lane": "publish",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "The registry returns the server with the current version",
+					"proof": "live",
+					"check": "curl -s 'https://registry.modelcontextprotocol.io/v0/servers?search=webs' ",
+					"expect": "one entry with the version of the latest tag"
+				}
+			],
+			"status": "open",
+			"receipts": [],
+			"note": "Prepared: a valid file and the written step. Owed: the owner picks between io.github.creative-int/webs and a name under the company's domain (recommended, because the address is the company's), then publishes."
+		},
+		{
+			"id": "WEBS-039",
+			"title": "The release has a tag that people can pin",
+			"dimension": "operations",
+			"area": "GitHub releases",
+			"problem": "Without a tag nobody can pin a version or name what they run.",
+			"evidence": [
+				"`git ls-remote --tags` prints nothing"
+			],
+			"endState": "The merged commit carries a tag and a GitHub release with the changelog entry.",
+			"steps": [
+				"After the merge, tag the commit and create the release from the changelog entry"
+			],
+			"paths": [
+				"CHANGELOG.md"
+			],
+			"dependsOn": [
+				"WEBS-029"
+			],
+			"priority": "P2",
+			"lane": "publish",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Installing at the tag gives that version",
+					"proof": "live",
+					"check": "pi install git:github.com/creative-int/webs-plugins@v0.2.0",
+					"expect": "exit 0; the installed package reads 0.2.0"
+				}
+			],
+			"status": "open",
+			"receipts": [],
+			"note": "Prepared: the changelog entry and the written step. Owed: merge, then `git tag v0.2.0` on the merge commit, push the tag, and create the release."
+		},
+		{
+			"id": "WEBS-040",
+			"title": "Open pull requests and side branches are settled",
+			"dimension": "product-truth",
+			"area": "pull requests and branches",
+			"problem": "Two pull requests have been open since summer, and finished work sits on branches that never landed.",
+			"evidence": [
+				"Pull requests #2 and #3",
+				"Branches feat/search-memory-adoption-20260831 and preserve/home-sweep-20261018/wt/p1-answerability-20260924"
+			],
+			"endState": "Everything useful is on main with credit, and nothing stale stays open.",
+			"steps": [
+				"Carry over the text-save and no-evidence guidance and credit both branches in the changelog commit",
+				"Record a verdict for each in END-STATE.md",
+				"The owner closes and deletes"
+			],
+			"paths": [
+				"docs/end-state/END-STATE.md"
+			],
+			"dependsOn": [
+				"WEBS-007",
+				"WEBS-008"
+			],
+			"priority": "P2",
+			"lane": "owner-ruling",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Each pull request and branch has a verdict with a reason",
+					"proof": "human",
+					"check": "END-STATE.md, section Open pull requests and branches",
+					"expect": "The owner agrees, or writes a different ruling"
+				}
+			],
+			"status": "open",
+			"receipts": [],
+			"note": "Prepared: a verdict for each. Owed: the owner closes the pull requests and deletes the branches."
+		},
+		{
+			"id": "WEBS-041",
+			"title": "People can reach a privacy policy and support",
+			"dimension": "documentation",
+			"area": "README.md, manifests",
+			"problem": "Plugin directories ask for a privacy policy address when a plugin sends data to a service. This package has none to link, and nobody has said which support address people should use.",
+			"evidence": [
+				"`claude plugin validate --strict --profile directory` reports PRIVACY_URL_MISSING"
+			],
+			"endState": "The manifests and the README link a policy page that opens while signed out, and one support address.",
+			"steps": [
+				"The owner gives both addresses",
+				"Add them to the config and generate"
+			],
+			"paths": [
+				"webs.config.ts",
+				"README.md"
+			],
+			"dependsOn": [
+				"WEBS-014"
+			],
+			"priority": "P2",
+			"lane": "owner-ruling",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "Directory validation passes",
+					"proof": "human",
+					"check": "claude plugin validate --strict --profile directory plugins/webs",
+					"expect": "exit 0 after the owner has given both addresses, and both open while signed out"
+				}
+			],
+			"status": "open",
+			"receipts": [],
+			"note": "Prepared: the config has a place for both, and the generator leaves them out until they are set. Owed: two addresses."
+		},
+		{
+			"id": "WEBS-042",
+			"title": "The ids keep the old name, or move once",
+			"dimension": "product-truth",
+			"area": "ids",
+			"problem": "With the visible name Webu, the plugin id, the skill names and the repository name still say webs.",
+			"evidence": [
+				"A trial change of the plugin id broke updating: `Plugin webs not found`"
+			],
+			"endState": "The owner has ruled. If the ids move, they move once, with a tested path for installed copies.",
+			"steps": [
+				"Recommend keeping them",
+				"If the answer is to move, plan one release with a rename map and exact reinstall commands"
+			],
+			"paths": [
+				"webs.config.ts"
+			],
+			"dependsOn": [
+				"WEBS-015"
+			],
+			"priority": "P3",
+			"lane": "owner-ruling",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "The ruling is written down",
+					"proof": "human",
+					"check": "END-STATE.md, section Decisions for the owner",
+					"expect": "Keep, or move with a date"
+				}
+			],
+			"status": "open",
+			"receipts": [],
+			"note": "Recommended: keep. Nothing else waits on this."
+		},
+		{
+			"id": "WEBS-043",
+			"title": "The owner chooses when an agent may save by itself",
+			"dimension": "agent-experience",
+			"area": "skills/webs-save",
+			"problem": "Today the skills tell an agent to save useful sources by its own judgment. Some people expect to be asked first.",
+			"evidence": [
+				"skills/webs-save/SKILL.md:21"
+			],
+			"endState": "One rule, stated once in the save skill and repeated nowhere in other words.",
+			"steps": [
+				"Keep today's rule and add that the agent always tells the user what it saved",
+				"Record the choice for the owner"
+			],
+			"paths": [
+				"plugins/webs/skills/webs-save/SKILL.md"
+			],
+			"dependsOn": [
+				"WEBS-007"
+			],
+			"priority": "P3",
+			"lane": "owner-ruling",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "The ruling is written down and the skill agrees with it",
+					"proof": "human",
+					"check": "END-STATE.md, section Decisions for the owner",
+					"expect": "Save by judgment and always say so, or ask first"
+				}
+			],
+			"status": "open",
+			"receipts": [],
+			"note": "Built as: save by judgment, never private text without agreement, and always say what was saved. Changing to `ask first` is one sentence."
+		},
+		{
+			"id": "WEBS-044",
+			"title": "A version of the mark for dark pages",
+			"dimension": "interface-craft",
+			"area": "logo",
+			"problem": "The mark's dark outline fades on a dark page.",
+			"evidence": [
+				"assets/logo.png drawn on GitHub's dark ground"
+			],
+			"endState": "The README and the Codex listing use a dark version when the page is dark.",
+			"steps": [
+				"The owner supplies or approves the drawing",
+				"Add it to the config; the README and Codex listing already accept it"
+			],
+			"paths": [
+				"plugins/webs/assets/**",
+				"webs.config.ts"
+			],
+			"dependsOn": [
+				"WEBS-031"
+			],
+			"priority": "P3",
+			"lane": "owner-ruling",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "The dark version is approved and visible on a dark page",
+					"proof": "human",
+					"check": "The README on GitHub in dark mode",
+					"expect": "The outline can be seen"
+				}
+			],
+			"status": "open",
+			"receipts": [],
+			"note": "Owed: a drawing. The mark belongs to the owner."
+		},
+		{
+			"id": "WEBS-045",
+			"title": "No duplicate script, idle field or second compiler config",
+			"dimension": "architecture",
+			"area": "tooling, package.json, tsconfig.json",
+			"problem": "`build` repeats `typecheck`, so the gate checks types twice. `help` runs usage screens and asserts nothing. The `files` list belongs to a package that is never published. Manifests carry a `metadata` block and a `transport` key that no tested client reads.",
+			"evidence": [
+				"package.json:35-49 and :62-69",
+				"tooling/generate.ts:117-131",
+				"tsconfig.json:20-23 and test/tsconfig.json"
+			],
+			"endState": "Each script does one thing, one compiler config covers everything with strict flags, and manifests carry only fields that their client documents.",
+			"steps": [
+				"Remove the duplicates",
+				"Drop the idle fields",
+				"Turn on the stricter flags"
+			],
+			"paths": [
+				"package.json",
+				"tsconfig.json",
+				"test/tsconfig.json",
+				"tooling/generate.ts",
+				"webs.config.ts"
+			],
+			"dependsOn": [
+				"WEBS-023"
+			],
+			"priority": "P3",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "The whole gate finishes in under 30 seconds and checks types once, over every TypeScript file",
+					"proof": "static",
+					"check": "pnpm verify",
+					"expect": "exit 0; the log shows one compiler run, and `tsc --listFilesOnly` names every tracked .ts file"
+				},
+				{
+					"id": "A2",
+					"statement": "No generated manifest carries the idle fields",
+					"proof": "unit",
+					"check": "node --test test/smoke.test.ts",
+					"expect": "exit 0; adding one back is reported",
+					"counterexample": "Four files carry them at f374ade"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-046",
+			"title": "The shared companion profile still passes",
+			"dimension": "fleet-alignment",
+			"area": "package.json, root layout",
+			"problem": "The shared profile expects certain root files, folders and scripts. Moving the shipped files to one folder and adding this document set changes the root.",
+			"evidence": [
+				"package.json:6-19 declares the profile and its extra root entries"
+			],
+			"endState": "The profile's check reports no error, and any warning is explained in the agent guide.",
+			"steps": [
+				"Run the shared check on a copy after the move",
+				"Declare the new root entries",
+				"Ask for the profile to accept the one-folder layout, which two companions already use"
+			],
+			"paths": [
+				"package.json",
+				"AGENTS.md"
+			],
+			"dependsOn": [
+				"WEBS-023",
+				"WEBS-028"
+			],
+			"priority": "P3",
+			"lane": "swarm",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "The shared workspace check reports 0 errors for this repository",
+					"proof": "static",
+					"check": "the shared workspace lint, run on a copy of this commit",
+					"expect": "0 errors; each warning is named in AGENTS.md"
+				}
+			],
+			"status": "open",
+			"receipts": []
+		},
+		{
+			"id": "WEBS-047",
+			"title": "Anyone can check that the contract is current",
+			"dimension": "architecture",
+			"area": "webs-connect.generated.ts",
+			"problem": "The snapshot is compared with a file that only a maintainer of the product has. A stranger, or CI, cannot tell whether it is old.",
+			"evidence": [
+				"webs-connect.generated.ts:3 records a digest of a file that is not public"
+			],
+			"endState": "The product serves its public contract at an address that needs no sign-in, and the weekly check compares the snapshot with it.",
+			"steps": [
+				"Accept an address as the source in the sync script",
+				"The product publishes the file",
+				"Turn on the comparison in the weekly workflow"
+			],
+			"paths": [
+				"tooling/sync-webs-connect.ts",
+				".github/workflows/live.yml"
+			],
+			"dependsOn": [
+				"WEBS-004",
+				"WEBS-006"
+			],
+			"priority": "P2",
+			"lane": "deploy",
+			"acceptance": [
+				{
+					"id": "A1",
+					"statement": "The weekly check compares the snapshot with the published contract and fails when they differ",
+					"proof": "live",
+					"check": "node tooling/sync-webs-connect.ts --check --source <published address>",
+					"expect": "exit 0 when equal; exit 1 with the changed field when not"
+				}
+			],
+			"status": "open",
+			"receipts": [],
+			"note": "Prepared: the sync script accepts an address, and the comparison is tested against the practice server. Owed: the product publishes the file, then one line in the weekly workflow."
+		}
+	]
+}
