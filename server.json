@@ -1,12 +1,23 @@
 {
-	"$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+	"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 	"name": "io.github.creative-int/webs",
-	"description": "Connect agents to Webs memory over remote MCP: save, recall, ask, watch, run, readiness, and on-demand context.",
-	"version": "0.1.3",
+	"title": "Webu",
+	"description": "Save web pages and research to Webu, then recall them with citations from any agent.",
+	"version": "0.2.0",
+	"websiteUrl": "https://webs.creative-int.com",
 	"repository": {
 		"url": "https://github.com/creative-int/webs-plugins",
 		"source": "github"
 	},
+	"icons": [
+		{
+			"src": "https://raw.githubusercontent.com/creative-int/webs-plugins/main/plugins/webs/assets/logo.png",
+			"mimeType": "image/png",
+			"sizes": [
+				"1024x1024"
+			]
+		}
+	],
 	"remotes": [
 		{
 			"type": "streamable-http",

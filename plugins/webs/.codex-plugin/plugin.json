@@ -1,0 +1,43 @@
+{
+	"name": "webs",
+	"version": "0.2.0",
+	"description": "Save web pages and research to Webu, then recall them with citations from any agent.",
+	"author": {
+		"name": "creative-int",
+		"email": "support@creative-int.com"
+	},
+	"homepage": "https://webs.creative-int.com",
+	"repository": "https://github.com/creative-int/webs-plugins",
+	"license": "MIT",
+	"keywords": [
+		"webu",
+		"webs",
+		"mcp",
+		"memory",
+		"recall",
+		"research",
+		"citations",
+		"agent-context"
+	],
+	"skills": "./skills",
+	"mcpServers": "./.mcp.json",
+	"interface": {
+		"displayName": "Webu",
+		"shortDescription": "Save web pages and research to Webu, then recall them with citations from any agent.",
+		"longDescription": "Webu keeps the pages and research you choose to save and gives them back with citations. This plugin connects your agent to Webu's hosted tools and adds four skills that teach it when to save, recall, ask and request context. Context is fetched only when your agent asks for it. You need a Webu account; sign-in opens in your browser.",
+		"developerName": "creative-int",
+		"category": "Productivity",
+		"capabilities": [
+			"Remote MCP",
+			"Memory",
+			"Research"
+		],
+		"websiteURL": "https://webs.creative-int.com",
+		"defaultPrompt": [
+			"Is Webu ready?",
+			"Have we seen anything on this before?",
+			"Save this page to Webu, because we will need it again."
+		],
+		"logo": "./assets/logo.png"
+	}
+}

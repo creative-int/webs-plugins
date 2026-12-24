@@ -1,9 +1,0 @@
-{
-	"mcpServers": {
-		"webs": {
-			"type": "http",
-			"url": "https://webs.creative-int.com/mcp",
-			"transport": "streamable-http"
-		}
-	}
-}

@@ -1,67 +1,56 @@
-# Webs plugins - agent guide
+# Webu plugins: agent guide
 
-Public distribution repo for Webs: generated setup for Codex, Claude Code,
-Cursor, Windsurf, VS Code, generic Streamable HTTP clients, and Pi, plus
-`.mcp.json`, MCP Registry `server.json`, and the Webs memory skill pack. The
-hero is inbound MCP plus portable judgment guidance: external agents connect to
-Webs' remote endpoint and call the seven memory verbs by judgment.
+This public repository connects agents to Webu, a store of saved web pages and research. It holds the connection, four skills, and the manifests each client needs. The product runs elsewhere.
 
-## The one rule: generate, don't hand-edit
+## Rules
 
-`webs.config.ts` is the product/plugin metadata source. Client connection shapes
-come from `webs-connect.generated.ts`, a public, secret-free snapshot of Webs'
-canonical `manifests/mcp-client-connect.json`. Every manifest, `.mcp.json`,
-client setup, `server.json`, and the README install block is emitted by
-`tooling/generate.ts`. Refresh the snapshot when Webs changes client formats:
+- **Generate, do not hand-edit.** Change a source below, run `pnpm generate`, and commit both.
+- **This repository is public.** Nothing private goes in: no token, internal address, person's data, or plan or weakness of the product.
+- **The context verb is on demand only.** Do not add automatic context injection, session hooks, or hidden prompt wrappers.
+- **People read Webu; ids stay `webs`.** That covers the server key, plugin, skills, repository, address and variables. Renaming one breaks installed copies.
+- **Say only what is true of the tools.** Names, inputs, limits and examples are checked against the contract. If a check disagrees with the text, the text is wrong.
 
-```sh
-pnpm sync:webs-connect -- --source /path/to/webs/manifests/mcp-client-connect.json
-```
+## Where things are
 
-Then generate and verify:
+| Path | What it is |
+| --- | --- |
+| `webs-connect.generated.ts` | Webu's public tool contract. Written by `pnpm sync:webs-connect` only |
+| `webs.config.ts` | Everything this package says, and each client's steps as data |
+| `plugins/webs/` | What a person receives |
+| `plugins/webs/skills/` | The four skills, written by hand |
+| `extensions/index.ts` | Registers Webu with Pi's own MCP client |
+| `clients/` | Generated connection files for each client |
+| `tooling/` | The generator, the checks and the proofs |
+| `test/` | One planted mistake for each rule |
 
-```sh
-pnpm generate
-pnpm verify
-```
+Generated files: `.claude-plugin/marketplace.json`, `.cursor-plugin/marketplace.json`, `.agents/plugins/marketplace.json`, `server.json`, `clients/`, the marked blocks in `README.md`, and the manifests, `.mcp.json` and licence in `plugins/webs/`.
 
-Never hand-edit the generated files (`webs-connect.generated.ts`, `clients/*`,
-`.mcp.json`, `.claude-plugin/*`, `.codex-plugin/*`, `.cursor-plugin/*`,
-`server.json`, the README `AUTO-GENERATED` block). CI runs `check:generated`
-and fails on drift.
+## Commands
 
-## Scope
+| Command | What it does |
+| --- | --- |
+| `pnpm verify` | The whole offline gate. Run it before every commit |
+| `pnpm generate` | Writes the generated files |
+| `pnpm prove:clients` | Runs the README's own commands in real clients, against a local practice server. Needs the network for the clients themselves |
+| `pnpm check:live` | Read-only look at the live sign-in door. Never calls a tool |
+| `pnpm sync:webs-connect --source <manifest>` | Refreshes the contract from the product's connection manifest. `--check` only compares |
 
-- v0: central remote MCP metadata, six client setups, three plugin manifests, `.mcp.json`,
-  `server.json`, and four portable Webs memory skills.
-- Live origin: `https://webs.creative-int.com/mcp`.
-- The context verb is on demand only. Do not add automatic context injection,
-  session hooks, or hidden prompt wrappers.
+## Change a skill
 
-CLAUDE.md is a symlink to this file.
+1. Edit the skill's file. Mark each example with its tool, as in ```` ```json save ````.
+2. Run `pnpm verify`. It checks the header, every name, every limit, the examples and the length.
+3. Try it: give the skill to a fresh agent with the cases in `docs/proofs/skills/README.md`.
 
-## Platform posture
+## Release
 
-tooling - Webs plugins repo; no product runtime surface.
+Clients update an installed plugin only when its version changes. So every change under `plugins/webs/`, `extensions/` or to the contract needs a new version.
 
-## Companion plugin profile
+1. Raise `version` in `package.json`, and add the matching entry at the top of `CHANGELOG.md`.
+2. Run `pnpm generate`, `pnpm verify` and `pnpm prove:clients`.
+3. Merge to `main`. People receive it from there.
+4. Tag the merge commit `v<version>`, and create a GitHub release from the changelog entry.
+5. Publish `server.json` with the MCP Registry's `mcp-publisher`, once the owner has chosen the name.
 
-This repo intentionally uses the `agent-plugin-companion` profile rather than
-the full app-family turborepo profile. It is a public agent-facing distribution
-repo for Webs, so it owns generated plugin manifests, skills, MCP metadata, and
-install documentation - not product runtime surfaces.
+## Shape
 
-Required root contract for this profile:
-
-- `AGENTS.md` plus `CLAUDE.md -> AGENTS.md`
-- `README.md`, `LICENSE`, `package.json`, `pnpm-lock.yaml`, `tsconfig.json`,
-  `.nvmrc`, `.gitignore`, `.github/workflows/verify.yml`
-- canonical config at `webs.config.ts`
-- generator and smoke tooling under `tooling/`
-- distributed skills under `skills/`
-- generated client adapters: `clients/`, `.mcp.json`, `server.json`,
-  `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`
-
-Intentional omissions: `apps/`, `packages/`, `TESTING.md`, `knip.json`,
-`codecov.yml`, `biome.json`, `turbo.json`, `pnpm-workspace.yaml`, and `.npmrc`
-until the plugin pack grows into a workspace or needs private GitHub Packages.
+This is a small package under the `agent-plugin-companion` profile, not an app. It has no workspace, no run-time dependency and no private package. Development needs Node 22.18 or later and pnpm.
