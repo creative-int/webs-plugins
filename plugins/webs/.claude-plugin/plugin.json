@@ -1,0 +1,25 @@
+{
+	"name": "webs",
+	"version": "0.2.0",
+	"description": "Save web pages and research to Webu, then recall them with citations from any agent.",
+	"author": {
+		"name": "creative-int",
+		"email": "support@creative-int.com"
+	},
+	"homepage": "https://webs.creative-int.com",
+	"repository": "https://github.com/creative-int/webs-plugins",
+	"license": "MIT",
+	"keywords": [
+		"webu",
+		"webs",
+		"mcp",
+		"memory",
+		"recall",
+		"research",
+		"citations",
+		"agent-context"
+	],
+	"displayName": "Webu",
+	"skills": "./skills",
+	"mcpServers": "./.mcp.json"
+}

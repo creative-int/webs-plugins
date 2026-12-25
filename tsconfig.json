@@ -3,22 +3,20 @@
 		"target": "ES2023",
 		"module": "NodeNext",
 		"moduleResolution": "NodeNext",
-		"lib": [
-			"ES2023"
-		],
-		"types": [
-			"node"
-		],
+		"lib": ["ES2023"],
+		"types": ["node"],
 		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"noImplicitOverride": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"exactOptionalPropertyTypes": true,
+		"erasableSyntaxOnly": true,
 		"noEmit": true,
+		"resolveJsonModule": true,
 		"allowImportingTsExtensions": true,
 		"verbatimModuleSyntax": true,
-		"esModuleInterop": true,
-		"skipLibCheck": true,
-		"forceConsistentCasingInFileNames": true
+		"skipLibCheck": true
 	},
-	"include": [
-		"webs.config.ts",
-		"tooling/**/*.ts"
-	]
+	"include": ["*.ts", "extensions/**/*.ts", "tooling/**/*.ts", "test/**/*.ts"]
 }

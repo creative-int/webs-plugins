@@ -1,72 +1,117 @@
 /**
- * Snapshot the public, generated Webs MCP client manifest into this companion.
+ * Refresh webs-connect.generated.ts from the product's connection manifest.
  *
- * Usage:
- *   pnpm sync:webs-connect -- --source /path/to/webs/manifests/mcp-client-connect.json
+ *   pnpm sync:webs-connect --source <file or https address>
+ *   pnpm sync:webs-connect --source <file or https address> --check
+ *
+ * Only reviewed fields are copied. A tool, scope or input that this repository
+ * has not published before is listed and refused until `--accept-new` is given,
+ * because everything in the snapshot becomes public.
  */
-import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+import {
+	additions,
+	ContractError,
+	type Contract,
+	differences,
+	digestOf,
+	readManifest,
+	renderSnapshot,
+	type Snapshot,
+} from "./contract.ts";
 
-const sourceFlag = process.argv.indexOf("--source");
-const source =
-	sourceFlag >= 0 ? process.argv[sourceFlag + 1] : process.env.WEBS_CONNECT_MANIFEST;
+const ROOT = join(import.meta.dirname, "..");
+const SNAPSHOT = "webs-connect.generated.ts";
+const USAGE = `Usage: pnpm sync:webs-connect --source <file or https address> [--check] [--accept-new]
 
-if (!source) {
-	throw new Error(
-		"Provide --source /path/to/webs/manifests/mcp-client-connect.json.",
-	);
-}
-
-const sourcePath = resolve(source);
-const raw = readFileSync(sourcePath, "utf8");
-const manifest = JSON.parse(raw) as {
-	clients?: Array<{ id?: string; value?: string }>;
-	server?: { transport?: string; url?: string };
-	tools?: string[];
-};
-const clientIds = manifest.clients?.map((client) => client.id);
-
-if (
-	manifest.server?.transport !== "streamable-http" ||
-	typeof manifest.server.url !== "string"
-) {
-	throw new Error("Webs connect manifest has an invalid server contract.");
-}
-if (
-	!clientIds ||
-	JSON.stringify(clientIds) !==
-		JSON.stringify([
-			"codex",
-			"claude",
-			"cursor",
-			"windsurf",
-			"vscode",
-			"generic",
-		])
-) {
-	throw new Error("Webs connect manifest does not contain the canonical six clients.");
-}
-if (raw.match(/Bearer\s+webs_(?!__WEBS_API_TOKEN__)/u)) {
-	throw new Error("Refusing to snapshot a manifest that appears to contain a token.");
-}
-
-const digest = createHash("sha256").update(raw).digest("hex");
-const output = `/**
- * Generated from creative-int/webs manifests/mcp-client-connect.json.
- * Source SHA-256: ${digest}
- * Run \`pnpm sync:webs-connect -- --source <manifest>\`; do not edit by hand.
- */
-export const websConnect = ${JSON.stringify(
-	{
-		sourceDigest: digest,
-		sourcePath: "creative-int/webs:manifests/mcp-client-connect.json",
-		...manifest,
-	},
-	null,
-	2,
-)} as const;
+  --source       the product's connection manifest, schemaVersion 2
+  --check        compare only; exit 1 and list the changes when they differ
+  --accept-new   publish tools, scopes or inputs that the snapshot does not hold yet
 `;
 
-writeFileSync(resolve("webs-connect.generated.ts"), output);
-console.log(`synced Webs connect manifest (${digest.slice(0, 12)})`);
+export type SyncOptions = { root: string; source: string; check: boolean; acceptNew: boolean };
+export type SyncResult = { code: 0 | 1; lines: string[] };
+
+export async function sync(options: SyncOptions): Promise<SyncResult> {
+	const next = readManifest(JSON.parse(await load(options.source)));
+	const path = join(options.root, SNAPSHOT);
+	const current = await readSnapshot(path);
+	const changes = current ? differences(contractOf(current), next) : ["no snapshot yet"];
+
+	if (options.check) {
+		return changes.length === 0
+			? { code: 0, lines: ["up to date: the snapshot equals the product's public contract"] }
+			: { code: 1, lines: ["the snapshot differs from the product's public contract:", ...changes] };
+	}
+
+	const added = current ? additions(current, next) : [];
+	if (added.length > 0 && !options.acceptNew) {
+		return {
+			code: 1,
+			lines: [
+				"new in the public contract:",
+				...added,
+				"Publish these only if every ordinary connection sees them. Then run again with --accept-new.",
+			],
+		};
+	}
+	writeFileSync(path, renderSnapshot(next));
+	return { code: 0, lines: [`wrote ${SNAPSHOT} (${digestOf(next).slice(0, 12)})`, ...changes] };
+}
+
+async function load(source: string): Promise<string> {
+	if (!/^https?:/.test(source)) return readFileSync(source, "utf8");
+	const response = await fetch(source, {
+		redirect: "error",
+		signal: AbortSignal.timeout(15_000),
+	});
+	if (!response.ok) throw new ContractError(`source: HTTP ${response.status}`);
+	return await response.text();
+}
+
+async function readSnapshot(path: string): Promise<Snapshot | null> {
+	if (!existsSync(path)) return null;
+	const module = (await import(`${pathToFileURL(path).href}?at=${Date.now()}`)) as {
+		websConnect: Snapshot;
+	};
+	return module.websConnect;
+}
+
+function contractOf({ digest: _digest, ...contract }: Snapshot): Contract {
+	return contract;
+}
+
+if (import.meta.main) {
+	try {
+		const { values } = parseArgs({
+			args: process.argv.slice(2).filter((argument) => argument !== "--"),
+			options: {
+				source: { type: "string" },
+				check: { type: "boolean", default: false },
+				"accept-new": { type: "boolean", default: false },
+				help: { type: "boolean", short: "h", default: false },
+			},
+		});
+		if (values.help) {
+			console.log(USAGE);
+		} else if (!values.source) {
+			console.error(USAGE);
+			process.exitCode = 2;
+		} else {
+			const result = await sync({
+				root: ROOT,
+				source: values.source,
+				check: values.check,
+				acceptNew: values["accept-new"],
+			});
+			console.log(result.lines.join("\n"));
+			process.exitCode = result.code;
+		}
+	} catch (error) {
+		console.error((error as Error).message);
+		process.exitCode = (error as { code?: string }).code?.startsWith("ERR_PARSE_ARGS") ? 2 : 1;
+	}
+}

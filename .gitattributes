@@ -1,0 +1,3 @@
+# Text files use the same line endings everywhere, so the generated-file check passes on Windows.
+* text=auto eol=lf
+*.png binary

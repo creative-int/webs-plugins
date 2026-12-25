@@ -1,15 +1,14 @@
 {
 	"name": "webs",
 	"interface": {
-		"displayName": "Webs"
+		"displayName": "Webu"
 	},
 	"plugins": [
 		{
 			"name": "webs",
 			"source": {
-				"source": "url",
-				"url": "https://github.com/creative-int/webs-plugins.git",
-				"ref": "main"
+				"source": "local",
+				"path": "./plugins/webs"
 			},
 			"policy": {
 				"installation": "AVAILABLE",
