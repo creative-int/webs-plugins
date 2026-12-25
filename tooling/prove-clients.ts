@@ -521,6 +521,14 @@ function startPi(lab: Lab, modelOrigin: string) {
 	};
 }
 
+/**
+ * The installer asks GitHub's API whether a skill changed, and only then clones. That answer is about the published
+ * repository, so the trial leaves the API out: the installer then compares with a clone, here of the practice one.
+ */
+const noGitHubApi = `const go = fetch;
+globalThis.fetch = (to, options) =>
+	new URL(to.url ?? to).hostname === "api.github.com" ? Promise.resolve(new Response("", { status: 503 })) : go(to, options);`;
+
 async function proveSkills(lab: Lab) {
 	await lab.stage("install");
 	const folder = join(lab.home, ".agents/skills");
@@ -529,8 +537,9 @@ async function proveSkills(lab: Lab) {
 	lab.see("listed", SKILLS.every((name) => listed.includes(name)));
 
 	lab.publishUpdate();
-	await lab.stage("update");
+	const updated = await lab.run(command(lab.path, "update"), { env: { NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent(noGitHubApi)}` } });
 	lab.see("holds the new skill text", isUpdated(dirname(folder)));
+	lab.see("which came from the practice repository", updated.includes("GitHub API unavailable"));
 	await lab.stage("remove");
 	lab.see("removed", skillsIn(folder).length === 0);
 
