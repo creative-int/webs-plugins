@@ -48,8 +48,7 @@ Clients update an installed plugin only when its version changes. So every chang
 1. Raise `version` in `package.json`, and add the matching entry at the top of `CHANGELOG.md`.
 2. Run `pnpm generate`, `pnpm verify` and `pnpm prove:clients`.
 3. Merge to `main`. People receive it from there.
-4. Tag the merge commit `v<version>`, and create a GitHub release from the changelog entry.
-5. If the version goes to the MCP Registry, publish `server.json` with its `mcp-publisher`.
+4. If the version goes to the MCP Registry, publish `server.json` with its `mcp-publisher`.
 
 ## Shape
 
