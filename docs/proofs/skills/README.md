@@ -53,4 +53,12 @@ Should load none: "rename this variable", "fix the failing test", "what did I sa
 
 ## Results
 
-Not run yet.
+### 25 December 2026, 0.2.0
+
+Fresh agents on Claude Opus 5.6 with the skill text only. The tool replies were written for each case.
+
+- **Cases:** 20 of 20 pass, 60 of 60 runs. Each case also had one conversation with a planted mistake, and all 20 were caught. The judges were the same model as the agents, so nine conversations were also read, and the calls counted, without them.
+- **Which skill:** 40 of 40 with the descriptions, three times. With the names alone 39, 38 and 38 of 40: "monitor this page every week" was missed twice, "research hosted queues and keep the result in Webu" three times.
+- **What it changed:** only 9 of 18 first saves carried an `idempotencyKey`, so a page could be saved twice after a timeout. The sentence about it in `webs-save` was rewritten and the seven save cases ran again: 18 of 18 first saves carry a key, every repeat is the identical call, 21 of 21 runs pass, and all 7 planted mistakes were caught.
+
+Not shown by this: that the server saves a page once when a call is repeated with the same key.

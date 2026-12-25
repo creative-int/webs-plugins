@@ -47,7 +47,7 @@ Never send both. Always add `task`, what you were doing, and `why`, what makes t
 - Anything else, such as `queued`: still being read. Say that it is queued, not that it is ready. To check later, call `recall` with the `webId`.
 - `dedupeHit` is true: it was saved before. Do not save it again.
 
-To retry safely, send an `idempotencyKey` and repeat the same call exactly.
+Send an `idempotencyKey` with the first save already. After a timeout or a lost reply, repeat the same call with the same key: it is then saved once.
 
 If a limit stops the call, nothing in it was saved. Give the user the reply's own words and a choice: wait until the time it names, if it names one, or continue without saving.
 
