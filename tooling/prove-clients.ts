@@ -120,7 +120,7 @@ async function proveClaude(lab: Lab) {
 	try {
 		const ask = claudeAsk(lab, model);
 		const rules = webs.unattended.claude.plugin;
-		await proveUnattended(lab, { without: () => ask(), with: () => ask(rules), save: () => ask(rules, "save") }, /haven't granted it/);
+		await proveUnattended(lab, model, { without: () => ask(), with: () => ask(rules), save: () => ask(rules, "save") }, /haven't granted it/);
 
 		await lab.run(webs.installPaths.flatMap((path) => (path.id === "skills" ? path.install : [])).map((step) => ("run" in step ? step.run : "")).join(""));
 		await ask(rules);
@@ -172,13 +172,30 @@ async function signIn(lab: Lab, done: RegExp) {
 	await screen.exit();
 }
 
+/**
+ * On a busy machine a client may put the question before its connection is up. A question without Webu's tools shows
+ * nothing about them, so it is put again, at most twice, and the result says so.
+ */
+async function withTools(lab: Lab, model: PracticeModel, ask: () => Promise<string>): Promise<string> {
+	for (let left = 2; ; left--) {
+		const sent = await ask();
+		if (webuTools(model).length > 0 || left === 0) return sent;
+		lab.note("asked again: the client began before Webu's tools were there");
+	}
+}
+
 /** With nobody to approve, a tool is refused until the README's setting allows it, and `save` stays refused. */
-async function proveUnattended(lab: Lab, ask: Record<"without" | "with" | "save", () => Promise<string>>, refused: RegExp) {
-	lab.see("unattended, a tool is refused without the README's setting", refused.test(await ask.without()) && !calledTool(lab));
-	await ask.with();
+async function proveUnattended(
+	lab: Lab,
+	model: PracticeModel,
+	ask: Record<"without" | "with" | "save", () => Promise<string>>,
+	refused: RegExp,
+) {
+	lab.see("unattended, a tool is refused without the README's setting", refused.test(await withTools(lab, model, ask.without)) && !calledTool(lab));
+	await withTools(lab, model, ask.with);
 	lab.see("with the setting, one completed call", calledTool(lab) === "recall");
 	seeFirstContact(lab);
-	lab.see("and `save` is still refused", refused.test(await ask.save()) && calledTool(lab) === "recall");
+	lab.see("and `save` is still refused", refused.test(await withTools(lab, model, ask.save)) && calledTool(lab) === "recall");
 }
 
 /** What a person meets after the first day: an expired sign-in, a limit, a narrower sign-in, a revoked one. */
@@ -190,12 +207,12 @@ async function proveReturning(
 	const calls = () => lab.server.log.filter((entry) => entry.signedIn && entry.tool).length;
 	const before = calls();
 	lab.server.expire();
-	await client.ask();
+	await withTools(lab, model, client.ask);
 	lab.see("an expired sign-in renews by itself", calls() === before + 1);
 
 	const message = "You have reached the limit for now. Try again in 42 minutes.";
 	lab.server.behaviour.refusal = { message, code: "RATE_LIMITED" };
-	lab.see("a refusal reaches the model in the service's words", (await client.ask()).includes(message));
+	lab.see("a refusal reaches the model in the service's words", (await withTools(lab, model, client.ask)).includes(message));
 	delete lab.server.behaviour.refusal;
 
 	lab.server.revoke();
@@ -206,7 +223,7 @@ async function proveReturning(
 	const scopes = ["read", "recall"];
 	lab.server.behaviour.scopes = scopes;
 	await client.signInAgain();
-	await client.ask();
+	await withTools(lab, model, client.ask);
 	const allowed = webs.contract.tools.filter((tool) => tool.scopes.some((scope) => scopes.includes(scope))).map((tool) => tool.name);
 	lab.see("a narrower sign-in shows only its tools", sameFiles(webuTools(model), allowed));
 }
@@ -235,7 +252,7 @@ async function proveClaudeDirect(lab: Lab) {
 	try {
 		const ask = claudeAsk(lab, model);
 		const rules = webs.unattended.claude.connection;
-		await proveUnattended(lab, { without: () => ask(), with: () => ask(rules), save: () => ask(rules, "save") }, /haven't granted it/);
+		await proveUnattended(lab, model, { without: () => ask(), with: () => ask(rules), save: () => ask(rules, "save") }, /haven't granted it/);
 	} finally {
 		model.close();
 	}
@@ -263,6 +280,7 @@ async function proveCodex(lab: Lab) {
 		const ask = codexAsk(lab, model);
 		await proveUnattended(
 			lab,
+			model,
 			{ without: () => ask(), with: () => (allowInCodex(lab, webs.unattended.codex.plugin), ask()), save: () => ask("save") },
 			/approval/,
 		);
@@ -294,7 +312,11 @@ const codexAsk = (lab: Lab, model: PracticeModel) => async (tool = "recall", fla
 	return model.requests.at(-1) ?? "";
 };
 
-const allowInCodex = (lab: Lab, block: string) => appendFileSync(join(lab.home, ".codex/config.toml"), `\n${block}`);
+/** Adds the README's setting once, also when the question after it is put again. */
+function allowInCodex(lab: Lab, block: string) {
+	const config = join(lab.home, ".codex/config.toml");
+	if (!readIfThere(config).includes(block)) appendFileSync(config, `\n${block}`);
+}
 
 /** The flag that the README's Codex section names. */
 function codexFlag(path: InstallPath): string {
@@ -320,6 +342,7 @@ async function proveCodexDirect(lab: Lab) {
 		const ask = codexAsk(lab, model);
 		await proveUnattended(
 			lab,
+			model,
 			{ without: () => ask(), with: () => (allowInCodex(lab, webs.unattended.codex.connection), ask()), save: () => ask("save") },
 			/approval/,
 		);
