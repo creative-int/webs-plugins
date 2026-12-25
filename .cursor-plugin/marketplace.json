@@ -5,120 +5,13 @@
 		"email": "support@creative-int.com"
 	},
 	"metadata": {
-		"description": "Connect agents to Webs memory over remote MCP: save, recall, ask, watch, run, readiness, and on-demand context.",
-		"repoProfile": "agent-plugin-companion",
-		"companionOf": "webs",
-		"tools": [
-			{
-				"name": "save",
-				"protectedBy": [
-					"save"
-				],
-				"description": "Save one to eight source URLs into analyzed Webs memory. Agent deposits require task and why."
-			},
-			{
-				"name": "recall",
-				"protectedBy": [
-					"recall"
-				],
-				"description": "Retrieve saved memory with hybrid semantic and lexical search, citations, excerpts, and scores."
-			},
-			{
-				"name": "context",
-				"protectedBy": [
-					"context",
-					"recall"
-				],
-				"description": "Return a small on-demand task-affinity context packet for an agent. Never automatic injection."
-			},
-			{
-				"name": "ask",
-				"protectedBy": [
-					"ask"
-				],
-				"description": "Answer questions over saved memory with citations and modes for saved-only, saved-memory, or fresh-then-saved."
-			},
-			{
-				"name": "watch",
-				"protectedBy": [
-					"watch"
-				],
-				"description": "Create or list monitors that keep standing topics feeding memory."
-			},
-			{
-				"name": "run",
-				"protectedBy": [
-					"run"
-				],
-				"description": "Start durable research, compare, or monitor-snapshot runs and return a poll contract."
-			},
-			{
-				"name": "readiness",
-				"protectedBy": [
-					"read"
-				],
-				"description": "Probe auth, entitlement, scope, and tool availability for the Webs MCP connection."
-			}
-		],
-		"oauthScopes": [
-			"read",
-			"search",
-			"fetch",
-			"save",
-			"recall",
-			"context",
-			"ask",
-			"watch",
-			"run"
-		],
-		"skills": [
-			{
-				"name": "webs-memory",
-				"aliases": [
-					"webs",
-					"memory",
-					"have-we-seen"
-				],
-				"description": "Judgment rule for deciding when to use Webs memory."
-			},
-			{
-				"name": "webs-save",
-				"aliases": [
-					"save-memory",
-					"webs-save"
-				],
-				"description": "Save durable source URLs with task and why."
-			},
-			{
-				"name": "webs-recall-ask",
-				"aliases": [
-					"webs-recall",
-					"webs-ask",
-					"ask-memory"
-				],
-				"description": "Choose recall versus ask versus fresh search."
-			},
-			{
-				"name": "webs-context",
-				"aliases": [
-					"agent-context",
-					"context-packet"
-				],
-				"description": "Request small on-demand context packets without hooks."
-			}
-		],
-		"readiness": "Remote MCP endpoint configured at https://webs.creative-int.com/mcp. Auth is client-owned; bearer tokens stay in client credential stores or environment variables, never in this repository.",
-		"mcp": {
-			"id": "webs",
-			"url": "https://webs.creative-int.com/mcp",
-			"transport": "streamable-http"
-		}
+		"description": "Save web pages and research to Webu, then recall them with citations from any agent."
 	},
 	"plugins": [
 		{
 			"name": "webs",
-			"source": ".",
-			"description": "Connect agents to Webs memory over remote MCP: save, recall, ask, watch, run, readiness, and on-demand context."
+			"source": "./plugins/webs",
+			"description": "Save web pages and research to Webu, then recall them with citations from any agent."
 		}
 	]
 }
