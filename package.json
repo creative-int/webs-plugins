@@ -58,10 +58,10 @@
 		"sync:webs-connect": "node tooling/sync-webs-connect.ts"
 	},
 	"devDependencies": {
-		"@types/node": "^22.15.0",
+		"@types/node": "^26.6.12",
 		"ajv": "^8.17.1",
 		"ajv-formats": "^3.0.1",
-		"typescript": "^5.9.3",
+		"typescript": "^7.1.2",
 		"yaml": "^2.8.1"
 	},
 	"packageManager": "pnpm@10.28.2",
