@@ -18,7 +18,7 @@ Webu was called Webs. The address, the plugin and the skills still have `webs` i
 - "Have we seen anything on this before?"
 - "Ask Webu what we know about this, with sources."
 
-Your agent asks Webu for context only when a task needs it. Nothing is added to your prompts by itself.
+Your agent asks Webu for context only when a task needs it. No saved page is added to your prompts by itself.
 
 ## Install
 
@@ -501,7 +501,7 @@ npx skills remove webs-memory webs-save webs-recall-ask webs-context --global --
 
 ## Runs with nobody watching
 
-In a script or on a schedule, nobody is there to approve a tool, so clients refuse it. These settings allow the four tools that only read. The other three save, start research or start a monitor: allow one only if the job needs it.
+In a script or on a schedule, nobody is there to approve a tool, so clients refuse it. These settings allow the four tools that only read. The other three save, start research or start a monitor: allow one only if the job needs it. Each call, reading included, uses a little of your plan's monthly amount, so a job that runs often can use it up.
 
 <!-- AUTO-GENERATED:UNATTENDED START -->
 
@@ -537,7 +537,7 @@ If you added only the connection, the names start with `mcp__webs__`.
 
 - **When you connect:** your client's name and version, and your sign-in.
 - **When a tool is called:** the words of that call, such as a question, a task, a reason or the text you save. They go to Webu at `webs.creative-int.com` and nowhere else from this package.
-- **When you ask for fresh sources:** Webu may also search the public web with your question.
+- **When you ask for fresh sources or start research:** Webu may also search the public web with your question or task.
 
 People who share a Space with you can read what you save there, and the reason you gave. Leave out passwords, keys, client names and personal details.
 

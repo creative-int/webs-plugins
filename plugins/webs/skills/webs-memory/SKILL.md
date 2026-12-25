@@ -39,6 +39,8 @@ Start a run only when the user asked for one. Send `task` and a `mode`: `researc
 
 You get a `runId` at once. Call `run` again with only that `runId`, no sooner than `pollAfterMs` says, until `terminal` is true. Asking sooner uses the allowance and tells you nothing new.
 
+If the start is refused, no research ran. Pass on the reply's own words. When it gives no reason, say that, name no limit as fact, and offer to go on without the run.
+
 A finished run can have failed. Say so, and offer `action: "rerun"`.
 
 ## Monitored pages: `watch`
