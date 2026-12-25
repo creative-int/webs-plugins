@@ -120,7 +120,12 @@ async function proveClaude(lab: Lab) {
 	try {
 		const ask = claudeAsk(lab, model);
 		const rules = webs.unattended.claude.plugin;
-		await proveUnattended(lab, model, { without: () => ask(), with: () => ask(rules), save: () => ask(rules, "save") }, /haven't granted it/);
+		await proveUnattended(
+			lab,
+			model,
+			{ without: () => ask(), with: () => ask(rules), save: () => ask(rules, "save"), allowed: () => ask(`${rules},${forSave(rules)}`, "save") },
+			/haven't granted it/,
+		);
 
 		await lab.run(webs.installPaths.flatMap((path) => (path.id === "skills" ? path.install : [])).map((step) => ("run" in step ? step.run : "")).join(""));
 		await ask(rules);
@@ -176,27 +181,53 @@ async function signIn(lab: Lab, done: RegExp) {
  * On a busy machine a client may put the question before its connection is up. A question without Webu's tools shows
  * nothing about them, so it is put again, at most twice, and the result says so.
  */
-async function withTools(lab: Lab, model: PracticeModel, ask: () => Promise<string>): Promise<string> {
+async function withTools(lab: Lab, model: PracticeModel, what: string, ask: () => Promise<string>): Promise<string> {
 	for (let left = 2; ; left--) {
 		const sent = await ask();
 		if (webuTools(model).length > 0 || left === 0) return sent;
-		lab.note("asked again: the client began before Webu's tools were there");
+		lab.note(`${what}: asked again, because the client began before Webu's tools were there`);
 	}
 }
 
-/** With nobody to approve, a tool is refused until the README's setting allows it, and `save` stays refused. */
+/**
+ * With nobody to approve, a tool is refused until the README's setting allows it, and `save` stays refused. At the end
+ * `save` is allowed too and must arrive: a save that slipped through before would have been seen.
+ */
 async function proveUnattended(
 	lab: Lab,
 	model: PracticeModel,
-	ask: Record<"without" | "with" | "save", () => Promise<string>>,
+	ask: Record<"without" | "with" | "save" | "allowed", () => Promise<string>>,
 	refused: RegExp,
 ) {
-	lab.see("unattended, a tool is refused without the README's setting", refused.test(await withTools(lab, model, ask.without)) && !calledTool(lab));
-	await withTools(lab, model, ask.with);
-	lab.see("with the setting, one completed call", calledTool(lab) === "recall");
+	const isRefused = async (what: string, question: () => Promise<string>, tool: string) => {
+		const answer = toolAnswer(await withTools(lab, model, what, question));
+		lab.see(`${what}${refused.test(answer) ? "" : ` (the model was told: ${answer.slice(0, 300)})`}`, refused.test(answer) && !called(lab, tool));
+	};
+	await isRefused("unattended, a tool is refused without the README's setting", ask.without, "recall");
+	const setting = "with the setting, one completed call";
+	await withTools(lab, model, setting, ask.with);
+	lab.see(setting, calledTool(lab) === "recall");
 	seeFirstContact(lab);
-	lab.see("and `save` is still refused", refused.test(await withTools(lab, model, ask.save)) && calledTool(lab) === "recall");
+	await isRefused("and `save` is still refused", ask.save, "save");
+	const allowed = "a `save` that a person allows arrives, so one that slipped through would have been seen";
+	await withTools(lab, model, allowed, ask.allowed);
+	lab.see(allowed, called(lab, "save"));
 }
+
+/** The last answer of a tool in what a client sent to the model, without the client's own standing text. */
+function toolAnswer(sent: string): string {
+	type Part = { type?: string; output?: unknown; content?: unknown };
+	const body = JSON.parse(sent || "{}") as { input?: Part[]; messages?: Part[] };
+	const parts = body.input ?? (body.messages ?? []).flatMap((message) => (Array.isArray(message.content) ? (message.content as Part[]) : []));
+	const last = parts.filter((part) => part.type === "tool_result" || part.type?.endsWith("_output")).at(-1);
+	return JSON.stringify(last?.output ?? last?.content ?? "");
+}
+
+/** The README's setting for one tool, turned into the same setting for `save`. */
+const forSave = (setting: string) =>
+	setting.startsWith("[")
+		? setting.replace(/\n\n[\s\S]*/, "\n").replace(/\.tools\.\w+\]/, ".tools.save]")
+		: setting.replace(/,.*/, "").replace(/[^_]+$/, "save");
 
 /** What a person meets after the first day: an expired sign-in, a limit, a narrower sign-in, a revoked one. */
 async function proveReturning(
@@ -207,12 +238,14 @@ async function proveReturning(
 	const calls = () => lab.server.log.filter((entry) => entry.signedIn && entry.tool).length;
 	const before = calls();
 	lab.server.expire();
-	await withTools(lab, model, client.ask);
-	lab.see("an expired sign-in renews by itself", calls() === before + 1);
+	const renews = "an expired sign-in renews by itself";
+	await withTools(lab, model, renews, client.ask);
+	lab.see(renews, calls() === before + 1);
 
 	const message = "You have reached the limit for now. Try again in 42 minutes.";
 	lab.server.behaviour.refusal = { message, code: "RATE_LIMITED" };
-	lab.see("a refusal reaches the model in the service's words", (await withTools(lab, model, client.ask)).includes(message));
+	const words = "a refusal reaches the model in the service's words";
+	lab.see(words, toolAnswer(await withTools(lab, model, words, client.ask)).includes(message));
 	delete lab.server.behaviour.refusal;
 
 	lab.server.revoke();
@@ -223,9 +256,10 @@ async function proveReturning(
 	const scopes = ["read", "recall"];
 	lab.server.behaviour.scopes = scopes;
 	await client.signInAgain();
-	await withTools(lab, model, client.ask);
+	const narrower = "a narrower sign-in shows only its tools";
+	await withTools(lab, model, narrower, client.ask);
 	const allowed = webs.contract.tools.filter((tool) => tool.scopes.some((scope) => scopes.includes(scope))).map((tool) => tool.name);
-	lab.see("a narrower sign-in shows only its tools", sameFiles(webuTools(model), allowed));
+	lab.see(narrower, sameFiles(webuTools(model), allowed));
 }
 
 const webuTools = (model: PracticeModel) =>
@@ -252,7 +286,12 @@ async function proveClaudeDirect(lab: Lab) {
 	try {
 		const ask = claudeAsk(lab, model);
 		const rules = webs.unattended.claude.connection;
-		await proveUnattended(lab, model, { without: () => ask(), with: () => ask(rules), save: () => ask(rules, "save") }, /haven't granted it/);
+		await proveUnattended(
+			lab,
+			model,
+			{ without: () => ask(), with: () => ask(rules), save: () => ask(rules, "save"), allowed: () => ask(`${rules},${forSave(rules)}`, "save") },
+			/haven't granted it/,
+		);
 	} finally {
 		model.close();
 	}
@@ -281,8 +320,8 @@ async function proveCodex(lab: Lab) {
 		await proveUnattended(
 			lab,
 			model,
-			{ without: () => ask(), with: () => (allowInCodex(lab, webs.unattended.codex.plugin), ask()), save: () => ask("save") },
-			/approval/,
+			codexAsks(lab, webs.unattended.codex.plugin, ask),
+			CODEX_REFUSES,
 		);
 		lab.see("the model gets the skills' names", SKILLS.every((name) => model.requests.at(-1)?.includes(`webs:${name}`)));
 		const says = (text: string) => text.includes("Not for secrets, preferences, chat history");
@@ -311,6 +350,15 @@ const codexAsk = (lab: Lab, model: PracticeModel) => async (tool = "recall", fla
 	await lab.run(`codex exec --skip-git-repo-check ${flags} -c model=practice -c model_provider=practice -c '${provider}' "Have we seen anything on this before?"`);
 	return model.requests.at(-1) ?? "";
 };
+
+const CODEX_REFUSES = /approval|cancell?ed/i;
+
+const codexAsks = (lab: Lab, block: string, ask: (tool?: string) => Promise<string>) => ({
+	without: () => ask(),
+	with: () => (allowInCodex(lab, block), ask()),
+	save: () => ask("save"),
+	allowed: () => (allowInCodex(lab, forSave(block)), ask("save")),
+});
 
 /** Adds the README's setting once, also when the question after it is put again. */
 function allowInCodex(lab: Lab, block: string) {
@@ -343,8 +391,8 @@ async function proveCodexDirect(lab: Lab) {
 		await proveUnattended(
 			lab,
 			model,
-			{ without: () => ask(), with: () => (allowInCodex(lab, webs.unattended.codex.connection), ask()), save: () => ask("save") },
-			/approval/,
+			codexAsks(lab, webs.unattended.codex.connection, ask),
+			CODEX_REFUSES,
 		);
 	} finally {
 		model.close();
@@ -473,6 +521,14 @@ function startPi(lab: Lab, modelOrigin: string) {
 	};
 }
 
+/**
+ * The installer asks GitHub's API whether a skill changed, and only then clones. That answer is about the published
+ * repository, so the trial leaves the API out: the installer then compares with a clone, here of the practice one.
+ */
+const noGitHubApi = `const go = fetch;
+globalThis.fetch = (to, options) =>
+	new URL(to.url ?? to).hostname === "api.github.com" ? Promise.resolve(new Response("", { status: 503 })) : go(to, options);`;
+
 async function proveSkills(lab: Lab) {
 	await lab.stage("install");
 	const folder = join(lab.home, ".agents/skills");
@@ -481,8 +537,9 @@ async function proveSkills(lab: Lab) {
 	lab.see("listed", SKILLS.every((name) => listed.includes(name)));
 
 	lab.publishUpdate();
-	await lab.stage("update");
+	const updated = await lab.run(command(lab.path, "update"), { env: { NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent(noGitHubApi)}` } });
 	lab.see("holds the new skill text", isUpdated(dirname(folder)));
+	lab.see("which came from the practice repository", updated.includes("GitHub API unavailable"));
 	await lab.stage("remove");
 	lab.see("removed", skillsIn(folder).length === 0);
 
@@ -511,6 +568,7 @@ function seeFirstContact(lab: Lab) {
 }
 
 const calledTool = (lab: Lab) => lab.server.log.find((entry) => entry.signedIn && entry.tool)?.tool;
+const called = (lab: Lab, tool: string) => lab.server.log.some((entry) => entry.signedIn && entry.tool === tool);
 
 const command = (path: InstallPath, stage: Stage) => {
 	const commands = path[stage].flatMap((step) => ("run" in step ? [step.run] : []));
