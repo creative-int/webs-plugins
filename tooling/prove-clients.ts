@@ -3,7 +3,7 @@
  *
  *   pnpm prove:clients                        every client
  *   pnpm prove:clients --only claude,pi       some of them
- *   pnpm prove:clients --latest               the newest client versions, not the ones listed below
+ *   pnpm prove:clients --latest               the newest client versions, not the ones listed below; pi-old stays old
  *   pnpm prove:clients --from <revision>      installs that revision first, then updates to this one
  *
  * Each client gets an empty home folder, a local copy of this repository in
@@ -27,7 +27,7 @@ import { isText, openRepo } from "./repo.ts";
 const USAGE = `Usage: pnpm prove:clients [--only <names>] [--latest] [--from <revision>] [--keep] [--show]
 
   --only <names>      claude, claude-direct, codex, codex-direct, copilot, pi, pi-old, skills, curl
-  --latest            use the newest version of each client
+  --latest            use the newest version of each client except pi-old
   --from <revision>   install that revision first, then update to this checkout
   --keep              keep the working folder and print its path
   --show              print what every command printed, also when all is well
@@ -43,6 +43,8 @@ const PI = "@earendil-works/pi-coding-agent";
 type Client = {
 	/** npm packages and tested versions; the client itself comes first. */
 	packages?: Array<[name: string, version: string]>;
+	/** True when the proof is about this version, so that `--latest` leaves it alone. */
+	fixed?: true;
 	/** Which section of the README it follows. */
 	path: string;
 	prove(lab: Lab): Promise<void>;
@@ -59,7 +61,7 @@ export const CLIENTS: Record<string, Client> = {
 	"codex-direct": { packages: [CODEX], path: "codex-connection", prove: proveCodexDirect },
 	copilot: { packages: [["@github/copilot", "1.0.129"]], path: "copilot-cli", prove: proveCopilot },
 	pi: { packages: [[PI, "1.11.0"]], path: "pi", prove: provePi },
-	"pi-old": { packages: [[PI, "0.80.10"]], path: "pi", prove: proveOldPi },
+	"pi-old": { packages: [[PI, "0.80.10"]], fixed: true, path: "pi", prove: proveOldPi },
 	skills: { packages: [INSTALLER], path: "skills", prove: proveSkills },
 	curl: { path: "any-client", prove: proveCurl },
 };
@@ -522,30 +524,53 @@ function startPi(lab: Lab, modelOrigin: string) {
 }
 
 /**
- * The installer asks GitHub's API whether a skill changed, and only then clones. That answer is about the published
- * repository, so the trial leaves the API out: the installer then compares with a clone, here of the practice one.
+ * The installer asks GitHub's API about the published repository, and works in another way when no answer comes. So the
+ * whole trial leaves the API out: from the install on, the installer compares with a clone, here of the practice one.
  */
 const noGitHubApi = `const go = fetch;
 globalThis.fetch = (to, options) =>
 	new URL(to.url ?? to).hostname === "api.github.com" ? Promise.resolve(new Response("", { status: 503 })) : go(to, options);`;
 
 async function proveSkills(lab: Lab) {
-	await lab.stage("install");
+	const run = (text: string) => lab.run(text, { env: { NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent(noGitHubApi)}` } });
+	await run(command(lab.path, "install"));
 	const folder = join(lab.home, ".agents/skills");
 	lab.see("4 skills for the account", sameFiles(skillsIn(folder), SKILLS));
-	const listed = await lab.stage("check");
+	const listed = await run(command(lab.path, "check"));
 	lab.see("listed", SKILLS.every((name) => listed.includes(name)));
 
 	lab.publishUpdate();
-	const updated = await lab.run(command(lab.path, "update"), { env: { NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent(noGitHubApi)}` } });
+	// Without a changed skill, an update that does nothing would pass the next two lines.
+	const newest = lastChange(lab, ".");
+	if (!SKILLS.some((name) => lastChange(lab, skillPath(name)) === newest)) throw new Error("that revision has the same skills, so an update would show nothing");
+	await run(command(lab.path, "update"));
 	lab.see("holds the new skill text", isUpdated(dirname(folder)));
-	lab.see("which came from the practice repository", updated.includes("GitHub API unavailable"));
-	await lab.stage("remove");
+	const strays = straySkills(lab);
+	lab.see(["which came from the practice repository", ...strays].join("; "), strays.length === 0);
+	await run(command(lab.path, "remove"));
 	lab.see("removed", skillsIn(folder).length === 0);
 
-	await lab.run(command(lab.path, "install").replace(" --global", ""));
+	await run(command(lab.path, "install").replace(" --global", ""));
 	lab.see("4 skills for one project", sameFiles(skillsIn(join(lab.home, "work/.agents/skills")), SKILLS));
 }
+
+/**
+ * The installer notes for each skill the commit of the clone that it copied the skill from. In the practice repository
+ * that is the last commit that changed the skill. No other repository has that commit, whatever its text says.
+ */
+function straySkills(lab: Lab): string[] {
+	const { skills } = JSON.parse(readFileSync(join(lab.home, ".agents/.skill-lock.json"), "utf8")) as { skills: Record<string, { commit?: string }> };
+	return SKILLS.flatMap((name) => {
+		const from = skills[name]?.commit;
+		const published = lastChange(lab, skillPath(name));
+		return from === published ? [] : [`${name} is from commit ${from}, not ${published}`];
+	});
+}
+
+const skillPath = (name: string) => `${PAYLOAD}/skills/${name}`;
+
+/** The newest commit of the practice repository that changed this path. */
+const lastChange = (lab: Lab, path: string) => execFileSync("git", ["log", "-1", "--format=%H", "--", path], { cwd: lab.origin, encoding: "utf8" }).trim();
 
 async function proveCurl(lab: Lab) {
 	const without = await lab.run(command(lab.path, "check"), { fails: true });
@@ -684,7 +709,9 @@ async function proveOne(name: string, client: Client, options: { work: string; c
 	const origin = join(base, "github", "creative-int", "webs-plugins");
 	const stubs = join(base, "stubs");
 	try {
-		const tools = await Promise.all((client.packages ?? []).map((item) => installClient(options.cache, item, options.latest)));
+		const packages = client.packages ?? [];
+		const tools = await Promise.all(packages.map((item) => installClient(options.cache, item, options.latest && !client.fixed)));
+		const installer = tools[packages.indexOf(INSTALLER)];
 		if (tools[0]) label += ` ${tools[0].version}`;
 
 		for (const folder of [work, stubs, join(home, ".codex"), join(home, ".copilot"), join(home, ".pi/agent")]) mkdirSync(folder, { recursive: true });
@@ -718,6 +745,8 @@ async function proveOne(name: string, client: Client, options: { work: string; c
 			PI_TELEMETRY: "0",
 			// Copilot otherwise downloads the newest version and runs that in place of the tested one.
 			COPILOT_AUTO_UPDATE: "false",
+			// `npx skills` otherwise downloads the newest version and runs that in place of the tested one.
+			...(installer && { npm_config_package: `${INSTALLER[0]}@${installer.version}` }),
 		};
 		const start = (file: string, args: string[], extra: Record<string, string> = {}) => {
 			const child = spawn(file, args, { cwd: work, env: { ...env, ...extra }, stdio: ["pipe", "pipe", "pipe"], detached: true });

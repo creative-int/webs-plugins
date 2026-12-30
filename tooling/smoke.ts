@@ -105,7 +105,7 @@ export const RULES: Record<string, Rule> = {
 		return JSON.stringify(mcpServers) === expected ? [] : [`${MCP_FILE}: must hold ${expected}`];
 	},
 
-	/** The address receives everyone's sign-in, so no other host may appear unnoticed. A person's own computer is for tests only. */
+	/** The address receives everyone's sign-in, so no other host may appear unnoticed. The last three are for tests only. */
 	addresses(repo) {
 		const hosts = new Set([
 			new URL(ENDPOINT).host,
@@ -117,13 +117,15 @@ export const RULES: Record<string, Rule> = {
 			"json-schema.org",
 			"pnpm.io",
 			"example.com",
+			// The skills installer asks it, and the proof keeps it away.
+			"api.github.com",
 			"127.0.0.1",
 			"localhost",
 		]);
 		return eachLine(repo, (path) => isText(path) && !path.startsWith("test/schemas/") && path !== "pnpm-lock.yaml", (line, path) =>
 			[...line.matchAll(/\b[a-z][a-z0-9+.-]*:\/\/([^/\s"'`\\)>:?#]+)/gi)]
 				.map((match) => match[1] ?? "")
-				.filter((host) => (!hosts.has(host) && !host.startsWith("${")) || (RECEIVED.test(path) && /^(?:127\.0\.0\.1|localhost)$/.test(host)))
+				.filter((host) => (!hosts.has(host) && !host.startsWith("${")) || (RECEIVED.test(path) && /^(?:api\.github\.com|127\.0\.0\.1|localhost)$/.test(host)))
 				.map((host) => `host ${host} is not on the list`),
 		);
 	},

@@ -55,6 +55,7 @@ const PLANTED: Record<string, Planted[]> = {
 	],
 	addresses: [
 		["a person's own computer in a skill", (copy) => copy.append(skill("webs-save"), "\nSee http://localhost:3000/mcp first.\n"), /webs-save\/SKILL\.md:\d+: host localhost/],
+		["GitHub's API in a skill", (copy) => copy.append(skill("webs-save"), "\nSee https://api.github.com/repos first.\n"), /webs-save\/SKILL\.md:\d+: host api\.github\.com/],
 		...([
 			"README.md",
 			"AGENTS.md",
